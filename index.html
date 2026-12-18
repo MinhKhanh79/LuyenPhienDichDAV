@@ -678,12 +678,54 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
   justify-content:center;
   padding:20px;
 }
+.modal-backdrop.preload-backdrop{
+  z-index:250;
+}
 .modal-backdrop .preload-box{
+  position:relative;
   margin:0;
   width:100%;
   max-width:400px;
   box-shadow:0 20px 60px rgba(0,0,0,0.22);
 }
+.about-box{position:relative}
+.modal-x{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:0.5px solid var(--bd-strong);
+  background:var(--surface);
+  color:var(--mut);
+  font-size:18px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:3;
+  transition:background .15s,color .15s;
+}
+.modal-x:hover{
+  background:var(--seg-bg);
+  color:var(--fg);
+}
+.about-hd{padding-right:38px}
+.set-inline-st{
+  font-size:12.5px;
+  line-height:1.45;
+  padding:8px 11px;
+  border-radius:9px;
+  background:var(--bg);
+  color:var(--mut);
+  border:0.5px solid var(--bd);
+}
+.set-inline-st.ok{background:rgba(52,199,89,0.12);color:#1d7a36;border-color:rgba(52,199,89,0.3)}
+html[data-theme="dark"] .set-inline-st.ok{color:#30D158}
+.set-inline-st.err{background:var(--err-soft);color:var(--err);border-color:rgba(255,59,48,0.3)}
+.set-inline-st.info{background:var(--acc-soft);color:var(--acc);border-color:rgba(0,113,227,0.25)}
 
 /* Preload Card */
 .preload-box{
@@ -1494,8 +1536,9 @@ body.auth-gate-dismissed .auth-gate.force-open{
 </section>
 
 <!-- GLOBAL LOADING POPUP -->
-<div class="modal-backdrop" id="preloadCard" hidden>
+<div class="modal-backdrop preload-backdrop" id="preloadCard" hidden>
   <div class="preload-box">
+    <button class="modal-x" id="preloadX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <span class="spin lg" id="preloadSpin"></span>
     <div id="preloadTitle" style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Đang chuẩn bị âm thanh</div>
     <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang tải, chờ xíu nha...</div>
@@ -1584,6 +1627,7 @@ body.auth-gate-dismissed .auth-gate.force-open{
 <!-- SETTINGS MODAL -->
 <div class="modal-backdrop" id="settingsModal" hidden>
   <div class="about-box set-box" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <button class="modal-x" id="settingsX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <div class="about-hd">
       <h2 id="setTitle">Cài đặt</h2>
       <button class="btn-quiet" id="closeSettings" type="button">Xong</button>
@@ -1652,6 +1696,9 @@ body.auth-gate-dismissed .auth-gate.force-open{
             <button class="btn-text" id="testVi" type="button">Nghe</button>
           </div>
         </div>
+        <div class="group-row stack" id="ttsTestStWrap" hidden>
+          <div class="set-inline-st" id="ttsTestSt"></div>
+        </div>
       </div>
 
     <div class="set-sec">Công cụ</div>
@@ -1683,6 +1730,7 @@ Yêu cầu:
             <input class="ctrl-text" id="whisperKey" type="password" placeholder="API Key Whisper Cloud (lưu cục bộ trên trình duyệt)">
             <input class="ctrl-text" id="whisperModel" type="text" value="whisper-large-v3-turbo" style="max-width:165px" placeholder="Model">
           </div>
+          <div class="set-inline-st" id="apiCheckSt">Trạng thái: chưa kiểm tra.</div>
           <div style="font-size:12px;color:var(--mut);line-height:1.45">
             Chế độ online mặc định dùng Web Speech API trên trình duyệt và tải TTS qua CDN. Nếu nhập endpoint + API key Whisper Cloud, bản ghi sẽ được gửi trực tiếp lên API để chấm/chép chính xác hơn mà không cần cài server local.
           </div>
@@ -1695,6 +1743,7 @@ Yêu cầu:
 <!-- ABOUT MODAL -->
 <div class="modal-backdrop" id="aboutModal" hidden>
   <div class="about-box" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <button class="modal-x" id="aboutX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <div class="about-hd">
       <h2 id="aboutTitle">Giới thiệu</h2>
       <button class="btn-quiet" id="closeAbout" type="button">Xong</button>
@@ -1720,6 +1769,7 @@ Yêu cầu:
 <!-- DEBUGGER MODAL (ẩn - nhấn avatar 10 lần trong Giới thiệu) -->
 <div class="modal-backdrop" id="debugModal" hidden>
   <div class="about-box dbg-box" role="dialog" aria-modal="true" aria-labelledby="dbgTitle">
+    <button class="modal-x" id="debugX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <div class="about-hd">
       <div>
         <h2 id="dbgTitle">Debugger Mode</h2>
@@ -1746,6 +1796,7 @@ Yêu cầu:
 <!-- CONSENT MODAL -->
 <div class="modal-backdrop" id="consentModal" hidden>
   <div class="about-box consent-box" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <button class="modal-x" id="consentX" type="button" aria-label="Đóng" title="Đóng" hidden>×</button>
     <div class="about-hd">
       <div>
         <h2 id="consentTitle">Quyền dữ liệu và micro</h2>
@@ -1778,6 +1829,7 @@ Yêu cầu:
 <!-- PROMPT BANK MODAL -->
 <div class="modal-backdrop" id="promptBankModal" hidden>
   <div class="about-box pb-box" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+    <button class="modal-x" id="pbX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <div class="about-hd">
       <div>
         <h2 id="pbTitle">Kho đề</h2>
@@ -1793,6 +1845,7 @@ Yêu cầu:
 <!-- DONATE MODAL -->
 <div class="modal-backdrop" id="donateModal" hidden>
   <div class="about-box donate-box" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+    <button class="modal-x" id="donateX" type="button" aria-label="Đóng" title="Đóng">×</button>
     <div class="about-hd">
       <h2 id="donateTitle">Mời mình ly cà phê</h2>
       <button class="btn-quiet" id="closeDonate" type="button">Xong</button>
@@ -1946,6 +1999,7 @@ function showLoadingPopup(title, msg, pct=null, allowCancel=true){
     $('preloadPct').textContent='...';
   }
   $('cancelLoad').hidden=!allowCancel;
+  if($('preloadX'))$('preloadX').onclick=()=>hideLoadingPopup();
 }
 function hideLoadingPopup(){
   $('preloadCard').hidden=true;
@@ -2032,6 +2086,7 @@ $('aboutAvatar')?.addEventListener('click',()=>{
   }
 });
 $('closeDebug')?.addEventListener('click',()=>closeModal($('debugModal')));
+$('debugX')?.addEventListener('click',()=>closeModal($('debugModal')));
 $('dbgEnableChk')?.addEventListener('change',e=>{
   dbgEnabled=e.target.checked;
   localStorage.setItem(DBG_KEY,dbgEnabled?'1':'0');
@@ -2141,10 +2196,39 @@ function saveOnlineSttConfig(){
   localStorage.setItem('interp_whisper_model',($('whisperModel').value.trim()||'whisper-large-v3-turbo'));
 }
 
-$('saveViUrl').onclick=()=>{
+function setInlineSt(elId, msg, kind='info'){
+  const el=$(elId);
+  if(!el)return;
+  if(elId==='ttsTestSt' && $('ttsTestStWrap'))$('ttsTestStWrap').hidden=!msg;
+  el.textContent=msg||'';
+  el.className='set-inline-st'+(kind?' '+kind:'');
+}
+
+$('saveViUrl').onclick=async()=>{
   saveOnlineSttConfig();
   window.AppAccount?.saveSettings(collectSettingsPayload());
   segPromiseMap.clear();
+  const u=$('viUrl').value.trim();
+  if(!u){
+    setInlineSt('apiCheckSt','Đã xóa Custom VI TTS URL. Sẽ dùng Piper R2 mặc định.','info');
+    st('Đã lưu cấu hình online.');
+    return;
+  }
+  setInlineSt('apiCheckSt','Đang kiểm tra Custom VI TTS URL...','info');
+  try{
+    const sep=u.includes('?')?'&':'?';
+    const resp=await fetch(`${u}${sep}text=test&lang=vi`,{method:'GET',signal:AbortSignal.timeout(8000)});
+    const ct=resp.headers.get('content-type')||'';
+    if(resp.ok && ct.startsWith('audio/')){
+      setInlineSt('apiCheckSt',`Custom VI TTS hoạt động tốt (HTTP ${resp.status}, ${ct}).`,'ok');
+    }else if(resp.ok){
+      setInlineSt('apiCheckSt',`URL phản hồi HTTP ${resp.status} nhưng content-type là "${ct||'trống'}" (không phải audio/*).`,'err');
+    }else{
+      setInlineSt('apiCheckSt',`Custom VI TTS lỗi HTTP ${resp.status}.`,'err');
+    }
+  }catch(e){
+    setInlineSt('apiCheckSt','Không kết nối được Custom VI TTS: '+(e.message||e),'err');
+  }
   st('Đã lưu cấu hình online.');
   if(items.length)startBackgroundQueue(buildChunks());
 };
@@ -2152,7 +2236,7 @@ $('saveViUrl').onclick=()=>{
 $('whisperKey').addEventListener('change',saveOnlineSttConfig);
 $('whisperModel').addEventListener('change',saveOnlineSttConfig);
 
-async function checkWhisperHealth(){
+async function checkWhisperHealth(showPopupStatus=false){
   saveOnlineSttConfig();
   window.AppAccount?.saveSettings(collectSettingsPayload());
   const url=$('whisperUrl').value.trim();
@@ -2160,19 +2244,50 @@ async function checkWhisperHealth(){
   if(url && key){
     $('whDot').className='dot ok';
     $('whChipTxt').textContent='STT · Whisper Cloud';
-    st('Đã cấu hình Whisper Cloud.');
-    return true;
+    if(showPopupStatus)setInlineSt('apiCheckSt','Đang kiểm tra kết nối tới Whisper Cloud...','info');
+    try{
+      // Lightweight check: GET /models if OpenAI/Groq-compatible endpoint
+      const modelsUrl=url.replace(/\/audio\/transcriptions\/?$/i,'/models');
+      const resp=await fetch(modelsUrl,{
+        method:'GET',
+        headers:{'Authorization':'Bearer '+key},
+        signal:AbortSignal.timeout(8000)
+      });
+      if(resp.ok){
+        if(showPopupStatus)setInlineSt('apiCheckSt',`Whisper Cloud sẵn sàng (HTTP ${resp.status}). Đã xác thực API key.`,'ok');
+        st('Whisper Cloud sẵn sàng.');
+        return true;
+      }
+      if(resp.status===401||resp.status===403){
+        if(showPopupStatus)setInlineSt('apiCheckSt',`API key không hợp lệ hoặc bị từ chối (HTTP ${resp.status}).`,'err');
+        $('whDot').className='dot err';
+        return false;
+      }
+      if(showPopupStatus)setInlineSt('apiCheckSt',`Đã lưu cấu hình Whisper Cloud (endpoint trả về HTTP ${resp.status} khi kiểm tra /models, có thể server không mở route này).`,'info');
+      return true;
+    }catch(e){
+      if(showPopupStatus)setInlineSt('apiCheckSt','Đã lưu cấu hình nhưng không kiểm tra được kết nối: '+(e.message||e),'err');
+      return true;
+    }
+  }
+  if(url && !key){
+    if(showPopupStatus)setInlineSt('apiCheckSt','Thiếu API Key Whisper Cloud.','err');
+    $('whDot').className='dot err';
+    $('whChipTxt').textContent='STT · Thiếu API key';
+    return false;
   }
   if(SR){
     $('whDot').className='dot ok';
     $('whChipTxt').textContent='STT · Web Speech';
+    if(showPopupStatus)setInlineSt('apiCheckSt','Đang dùng Web Speech API mặc định của trình duyệt (chưa nhập Whisper Cloud).','info');
     return true;
   }
   $('whDot').className='dot';
   $('whChipTxt').textContent='STT · Chỉ ghi âm';
+  if(showPopupStatus)setInlineSt('apiCheckSt','Trình duyệt không hỗ trợ Web Speech và chưa nhập Whisper Cloud (chỉ ghi âm).','err');
   return false;
 }
-$('checkWhisper').onclick=checkWhisperHealth;
+$('checkWhisper').onclick=()=>checkWhisperHealth(true);
 
 $('clearAudioCache').onclick=async()=>{
   if(!await UI.confirm({title:'Xóa cache audio?',message:'Toàn bộ audio đã tạo sẽ bị xóa khỏi trình duyệt và cần tạo lại khi luyện.',confirmText:'Xóa cache',danger:true}))return;
@@ -2184,6 +2299,7 @@ $('clearAudioCache').onclick=async()=>{
   if('caches' in window){
     try{await caches.delete(CACHE_NAME);}catch(_){}
   }
+  setInlineSt('apiCheckSt','Đã xóa toàn bộ cache audio cục bộ.','ok');
   st('Đã xóa cache audio.');
   if(items.length)startBackgroundQueue(buildChunks());
 };
@@ -2628,27 +2744,52 @@ window.fetch=function(input,init){
 };
 
 async function fetchR2FileWithProgress(url,label,onStatus){
+  if('caches' in window){
+    try{
+      const c=await caches.open(CACHE_NAME);
+      const hit=await c.match(url);
+      if(hit){
+        const b=await hit.blob();
+        dbg('tts-vi',`R2 cache hit ${label}: ${(b.size/1024/1024).toFixed(2)} MB`);
+        if(onStatus)onStatus(`Đã có sẵn ${label} trong cache trình duyệt.`,100);
+        return b;
+      }
+    }catch(_){}
+  }
   dbg('tts-vi','Fetching from R2:',url);
   const resp=await _origFetch(url,{mode:'cors',cache:'force-cache'});
   if(!resp.ok)throw new Error(`${label} HTTP ${resp.status} (${url})`);
   const total=+(resp.headers.get('content-length')||0);
+  let blob;
   if(!resp.body||!total){
-    const blob=await resp.blob();
+    blob=await resp.blob();
     dbg('tts-vi',`Fetched ${label}: ${(blob.size/1024/1024).toFixed(2)} MB`);
-    return blob;
+  }else{
+    const reader=resp.body.getReader();
+    const chunks=[];
+    let loaded=0;
+    let lastUi=0;
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      chunks.push(value);
+      loaded+=value.length;
+      const now=performance.now();
+      if(onStatus && (now-lastUi>120 || loaded>=total)){
+        lastUi=now;
+        const pct=Math.round(loaded/total*100);
+        onStatus(`Đang tải giọng VI (R2): ${(loaded/1048576).toFixed(1)}/${(total/1048576).toFixed(1)} MB (${pct}%)`,pct);
+      }
+    }
+    blob=new Blob(chunks,{type:label.endsWith('.json')?'application/json':'application/octet-stream'});
+    dbg('tts-vi',`Fetched ${label}: ${(blob.size/1024/1024).toFixed(2)} MB`);
   }
-  const reader=resp.body.getReader();
-  const chunks=[];
-  let loaded=0;
-  while(true){
-    const {done,value}=await reader.read();
-    if(done)break;
-    chunks.push(value);
-    loaded+=value.length;
-    if(onStatus)onStatus(`Đang tải giọng VI (R2): ${Math.round(loaded/total*100)}%`);
+  if('caches' in window){
+    try{
+      const c=await caches.open(CACHE_NAME);
+      await c.put(url,new Response(blob,{headers:{'Content-Type':blob.type||'application/octet-stream'}}));
+    }catch(_){}
   }
-  const blob=new Blob(chunks,{type:label.endsWith('.json')?'application/json':'application/octet-stream'});
-  dbg('tts-vi',`Fetched ${label}: ${(blob.size/1024/1024).toFixed(2)} MB`);
   return blob;
 }
 
@@ -2737,15 +2878,19 @@ function synthEn(text,spk,onStatus){
 
 $('testEn').onclick=async()=>{
   $('testEn').disabled=true;
+  setInlineSt('ttsTestSt','Đang chuẩn bị giọng EN (Kokoro)...','info');
   try{
-    showLoadingPopup('Đang tải giọng EN', 'Đang khởi tạo Kokoro EN và tạo câu mẫu...', null, false);
-    const a=await synthEn('Hello, this is a consecutive interpreting voice check.',0,m=>showLoadingPopup('Đang tải giọng EN', m, null, false));
+    showLoadingPopup('Đang tải giọng EN', 'Đang khởi tạo Kokoro EN và tạo câu mẫu...', null, true);
+    const a=await synthEn('Hello, this is a consecutive interpreting voice check.',0,m=>showLoadingPopup('Đang tải giọng EN', m, null, true));
     hideLoadingPopup();
+    setInlineSt('ttsTestSt','Đang phát thử giọng EN...','info');
     st('Đang đọc thử tiếng Anh...');
     await playUrl(a.url,+$('spd').value);
+    setInlineSt('ttsTestSt','Giọng EN hoạt động bình thường.','ok');
     st('Đã đọc thử tiếng Anh.');
   }catch(e){
     hideLoadingPopup();
+    setInlineSt('ttsTestSt','Lỗi giọng EN: '+(e.message||e),'err');
     showBanner('Lỗi test giọng EN: '+e.message);
   }finally{
     $('testEn').disabled=false;
@@ -2838,19 +2983,28 @@ function speakWebSpeechVi(text){
 
 $('testVi').onclick=async()=>{
   $('testVi').disabled=true;
+  setInlineSt('ttsTestSt','Đang chuẩn bị giọng VI (Piper R2 Thiên Tâm)...','info');
   try{
-    showLoadingPopup('Đang tải giọng VI', 'Đang chuẩn bị giọng tiếng Việt và tạo câu mẫu...', null, false);
-    const p=await prepareViAudio('Xin chào, đây là bài kiểm tra giọng đọc tiếng Việt cho phiên dịch nối tiếp.',m=>showLoadingPopup('Đang tải giọng VI', m, null, false));
+    showLoadingPopup('Đang tải giọng VI', 'Đang kết nối tới R2 và tạo câu mẫu...', null, true);
+    const p=await prepareViAudio('Xin chào, đây là bài kiểm tra giọng đọc tiếng Việt cho phiên dịch nối tiếp.',(m,pct)=>showLoadingPopup('Đang tải giọng VI', m, pct??null, true));
     hideLoadingPopup();
     if(p.mode==='audio'){
+      setInlineSt('ttsTestSt',`Đang phát thử giọng VI (${p.note})...`,'info');
       await playUrl(p.url,+$('spd').value);
+      setInlineSt('ttsTestSt',`Giọng VI hoạt động bình thường (${p.note}).`,'ok');
       st('Đã đọc thử tiếng Việt.');
     }else if(p.mode==='webspeech'){
+      setInlineSt('ttsTestSt','Đang phát thử bằng Web Speech VI...','info');
       await speakWebSpeechVi(p.text);
+      setInlineSt('ttsTestSt','Đã phát thử bằng Web Speech VI (không tải được Piper R2).','ok');
       st('Đã đọc thử tiếng Việt.');
     }else{
+      setInlineSt('ttsTestSt','Không tải được giọng VI từ R2 và trình duyệt không có giọng Web Speech VI. Hãy kiểm tra file thientam.onnx, thientam.onnx.json và CORS trên R2.','err');
       st('Chưa có âm thanh VI, đề sẽ hiện chữ khi luyện.');
     }
+  }catch(e){
+    hideLoadingPopup();
+    setInlineSt('ttsTestSt','Lỗi test giọng VI: '+(e.message||e),'err');
   }finally{
     $('testVi').disabled=false;
   }
@@ -3881,6 +4035,7 @@ function openConsent(mode='start'){
   hint.classList.remove('ok');
   ok.textContent=mode==='review'?'Lưu lựa chọn':'Đồng ý và tiếp tục';
   no.textContent=isEntry?'Từ chối':'Hủy';
+  if($('consentX')){$('consentX').hidden=isEntry;$('consentX').onclick=()=>closeModal(m);}
   setLock(true);
 
   sc.addEventListener('scroll',check,{passive:true});
@@ -3987,6 +4142,7 @@ $('pbList').addEventListener('click',e=>{
   if(p)pickPrompt(p);
 });
 $('closePromptBank').onclick=()=>closeModal($('promptBankModal'));
+$('pbX').onclick=()=>closeModal($('promptBankModal'));
 $('promptBankBtn').onclick=async()=>{
   openModal($('promptBankModal'));
   $('pbFilters').innerHTML='';
@@ -4065,17 +4221,20 @@ function openDonate(){
 }
 $('donateBtn').onclick=openDonate;
 $('closeDonate').onclick=()=>closeModal($('donateModal'));
+$('donateX').onclick=()=>closeModal($('donateModal'));
 
 /* Settings modal */
 const openSettings=()=>{UI.open($('settingsModal'));$('closeSettings').focus();};
 const closeSettings=()=>{UI.close($('settingsModal'));updateSummary();};
 $('settingsBtn').onclick=openSettings;
 $('closeSettings').onclick=closeSettings;
+$('settingsX').onclick=closeSettings;
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings();});
 
 /* About modal */
 $('aboutBtn').onclick=()=>{UI.open($('aboutModal'));$('closeAbout').focus();};
 $('closeAbout').onclick=()=>UI.close($('aboutModal'));
+$('aboutX').onclick=()=>UI.close($('aboutModal'));
 $('aboutModal').addEventListener('click',e=>{if(e.target===$('aboutModal'))UI.close($('aboutModal'));});
 
 /* User dropdown (lịch sử / đăng xuất) */
