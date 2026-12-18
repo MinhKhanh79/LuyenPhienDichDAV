@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chào mừng - Luyện Phiên dịch by Mika</title>
+<meta name="description" content="Công cụ luyện phiên dịch nối tiếp Việt - Anh miễn phí ngay trên trình duyệt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F5F7;
+    --card:#FFFFFF;
+    --fg:#1D1D1F;
+    --mut:#6E6E73;
+    --bd:rgba(0,0,0,0.08);
+    --acc:#0A84FF;
+    --acc-hover:#0071E3;
+    --shadow:0 12px 32px rgba(0,0,0,0.06),0 2px 6px rgba(0,0,0,0.03);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000;
+      --card:#1C1C1E;
+      --fg:#F5F5F7;
+      --mut:#98989D;
+      --bd:rgba(255,255,255,0.12);
+      --shadow:0 16px 40px rgba(0,0,0,0.45);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--fg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .wrap{
+    width:100%;
+    max-width:460px;
+    background:var(--card);
+    border:1px solid var(--bd);
+    border-radius:24px;
+    padding:36px 32px;
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .badge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--acc);
+    background:rgba(10,132,255,0.1);
+    padding:6px 12px;
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+  h1{
+    margin:0 0 8px;
+    font-size:28px;
+    line-height:1.25;
+    font-weight:700;
+    letter-spacing:-0.02em;
+  }
+  .sub{
+    margin:0 0 24px;
+    font-size:15px;
+    line-height:1.5;
+    color:var(--mut);
+  }
+  .auth-box{
+    border:1px solid var(--bd);
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:20px;
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .auth-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .auth-status{
+    font-size:13.5px;
+    color:var(--mut);
+  }
+  .auth-status strong{
+    color:var(--fg);
+  }
+  .name-input{
+    width:100%;
+    height:40px;
+    padding:0 12px;
+    border-radius:10px;
+    border:1px solid var(--bd);
+    background:transparent;
+    color:var(--fg);
+    font:inherit;
+    font-size:14px;
+    outline:none;
+  }
+  .name-input:focus{
+    border-color:var(--acc);
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:46px;
+    padding:0 20px;
+    border:0;
+    border-radius:12px;
+    font:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease,transform .1s ease;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(0.98)}
+  .btn-primary{
+    background:var(--acc);
+    color:#FFFFFF;
+  }
+  .btn-primary:hover{background:var(--acc-hover)}
+  .btn-secondary{
+    width:auto;
+    min-height:34px;
+    padding:0 14px;
+    font-size:13px;
+    background:rgba(10,132,255,0.12);
+    color:var(--acc);
+  }
+  .btn-secondary:hover{background:rgba(10,132,255,0.18)}
+  .foot{
+    margin-top:18px;
+    font-size:12.5px;
+    color:var(--mut);
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">Luyện Phiên dịch by Mika</span>
+    <h1 id="greeting">Chào mừng bạn!</h1>
+    <p class="sub">Sẵn sàng luyện phiên dịch nối tiếp Việt - Anh ngay trên trình duyệt với giọng đọc AI và lưu lịch sử luyện tập.</p>
+
+    <section class="auth-box">
+      <div class="auth-row">
+        <span class="auth-status" id="authStatus">Chưa đăng nhập tài khoản</span>
+        <button class="btn btn-secondary" id="loginBtn" type="button">Đăng nhập</button>
+      </div>
+      <input class="name-input" id="guestName" type="text" placeholder="Hoặc nhập tên hiển thị của bạn...">
+    </section>
+
+    <button class="btn btn-primary" id="startBtn" type="button">Bắt đầu luyện tập</button>
+    <p class="foot">Sau khi hoàn thành buổi luyện, hệ thống sẽ tự động đưa bạn về màn hình chính.</p>
+  </main>
+
+  <script type="module" src="./dashboard.js"></script>
+  <script type="module">
+    const NAME_KEY = 'luyenphiendich_display_name';
+    const greetingEl = document.getElementById('greeting');
+    const authStatusEl = document.getElementById('authStatus');
+    const loginBtn = document.getElementById('loginBtn');
+    const guestNameInput = document.getElementById('guestName');
+    const startBtn = document.getElementById('startBtn');
+
+    function renderName(name, isLoggedIn) {
+      const clean = (name || '').trim();
+      greetingEl.textContent = clean ? `Chào mừng, ${clean}!` : 'Chào mừng bạn!';
+      if (isLoggedIn) {
+        authStatusEl.innerHTML = `Đã đăng nhập: <strong>${clean || 'Học viên'}</strong>`;
+        loginBtn.textContent = 'Tài khoản';
+        guestNameInput.hidden = true;
+      } else {
+        authStatusEl.textContent = 'Chưa đăng nhập tài khoản';
+        loginBtn.textContent = 'Đăng nhập';
+        guestNameInput.hidden = false;
+      }
+    }
+
+    const savedGuest = localStorage.getItem(NAME_KEY) || '';
+    guestNameInput.value = savedGuest;
+    renderName(savedGuest, false);
+
+    guestNameInput.addEventListener('input', () => {
+      const val = guestNameInput.value.trim();
+      localStorage.setItem(NAME_KEY, val);
+      renderName(val, false);
+    });
+
+    async function syncAccount() {
+      try {
+        if (window.AppAccount?.ready) await window.AppAccount.ready;
+        const user = window.AppAccount?.getUser?.() || window.AppAccount?.user || null;
+        if (user) {
+          const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Bạn';
+          localStorage.setItem(NAME_KEY, name);
+          renderName(name, true);
+        }
+      } catch (_) {}
+    }
+
+    loginBtn.addEventListener('click', () => {
+      if (typeof window.AppAccount?.openAuth === 'function') {
+        window.AppAccount.openAuth();
+      } else if (typeof window.AppAccount?.signIn === 'function') {
+        window.AppAccount.signIn();
+      } else {
+        window.location.href = './index.html?openAuth=1';
+      }
+    });
+
+    startBtn.addEventListener('click', () => {
+      const typed = guestNameInput.value.trim();
+      if (typed) localStorage.setItem(NAME_KEY, typed);
+      window.location.href = './index.html';
+    });
+
+    syncAccount();
+  </script>
+</body>
+</html>
