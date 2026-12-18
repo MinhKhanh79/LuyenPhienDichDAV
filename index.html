@@ -588,7 +588,7 @@ button,a{font-family:inherit}
 
 <header class="hd">
   <div class="hd-inner">
-    <a class="brand" href="./landipage.html">
+    <a class="brand" href="./">
       <span class="brand-mark" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -600,14 +600,14 @@ button,a{font-family:inherit}
       <span>Luyện Phiên dịch</span>
     </a>
     <nav class="nav">
-      <a class="nav-link" href="./index.html">Phòng luyện</a>
+      <a class="nav-link" href="./app.html">Phòng luyện</a>
       <a class="nav-link" href="https://github.com/MinhKhanh79/LuyenPhienDichDAV" target="_blank" rel="noopener noreferrer">GitHub</a>
       <button class="btn-icon" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện">
         <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
       </button>
-      <a class="nav-cta" href="./index.html" id="navCta">Vào luyện tập</a>
+      <a class="nav-cta" href="./app.html" id="navCta">Vào luyện tập</a>
     </nav>
   </div>
 </header>
@@ -634,13 +634,13 @@ button,a{font-family:inherit}
         </svg>
         <span>Tiếp tục với Google</span>
       </button>
-      <a class="guest-link" href="./index.html">Tiếp tục không cần đăng nhập</a>
+      <a class="guest-link" href="./app.html">Tiếp tục không cần đăng nhập</a>
       <div class="auth-msg" id="authMsg" aria-live="polite"></div>
     </div>
 
     <div class="action-stack" id="userActions" hidden>
       <div class="action-row">
-        <a class="btn-primary" href="./index.html">Bắt đầu luyện tập</a>
+        <a class="btn-primary" href="./app.html">Bắt đầu luyện tập</a>
         <button class="btn-outline" id="historyBtn" type="button">Lịch sử luyện</button>
       </div>
       <button class="guest-link" id="logoutBtn" type="button">Đăng xuất tài khoản</button>
@@ -708,8 +708,8 @@ button,a{font-family:inherit}
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/AUDIO_RECORDING_CONSENT.md" target="_blank" rel="noopener noreferrer">Audio Recording Consent</a>
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
       <button class="footer-link-btn footer-toggle" id="legalToggle" type="button" aria-expanded="false" aria-controls="legalMore"><span class="lt-txt">Xem thêm (7)</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <a href="./index.html?openConsent=1">Quyền dữ liệu</a>
-      <a href="./index.html?openDonate=1">Mời mình ly cà phê</a>
+      <a href="./app.html?openConsent=1">Quyền dữ liệu</a>
+      <a href="./app.html?openDonate=1">Mời mình ly cà phê</a>
     </nav>
   </div>
   <div class="legal-more" id="legalMore">
@@ -791,7 +791,7 @@ function openAuthModal(tab) {
     }
     return;
   }
-  window.location.href = `./index.html?openAuth=1&mode=${tab}`;
+  window.location.href = `./app.html?openAuth=1&mode=${tab}`;
 }
 
 $('loginBtn').onclick = () => openAuthModal('login');
@@ -807,7 +807,7 @@ $('googleBtn').onclick = async () => {
     }
     const sb = window.AppAccount?.supabase || window.supabaseClient || window.supabase;
     if (sb?.auth?.signInWithOAuth) {
-      const redirectTo = new URL('./index.html', window.location.href).href;
+      const redirectTo = new URL('./app.html', window.location.href).href;
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo }
