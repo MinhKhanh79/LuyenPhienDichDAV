@@ -13,8 +13,8 @@
 | Cached TTS audio blobs | Browser Cache API (`interp-trainer-audio-v1`) | Until user clears cache or browser evicts storage | Click **"Xóa cache audio"** or clear site data |
 | UI theme & optional API settings (`localStorage`) | Browser `localStorage` | Indefinite on user's device until cleared | Clear input fields / browser site data |
 | Downloaded voice/model weights (external libraries) | Browser cache / storage | Managed by browser & library | Clear site data in browser |
-| Hosting / CDN access logs | External providers (e.g., Netlify, jsDelivr, Google Fonts) | **[UNKNOWN — CONFIRM PROVIDER RETENTION]** | Governed by provider's policy |
-| Audio sent to optional Cloud Whisper API | User-selected third-party provider | **[UNKNOWN — SET BY USER'S CHOSEN PROVIDER]** | Manage directly in provider dashboard |
+| Hosting / CDN access logs | External providers (e.g., Netlify, jsDelivr, Google Fonts) | **[TBA]** | Governed by provider's policy |
+| Audio sent to optional Cloud Whisper API | User-selected third-party provider | **[TBA]** | Manage directly in provider dashboard |
 
 ## 2. Practical Deletion Procedure for Users
 1. Click **"Xóa"** in the editor to clear current prompt text.
