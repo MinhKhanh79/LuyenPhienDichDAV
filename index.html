@@ -1644,9 +1644,8 @@ body.auth-gate-dismissed .auth-gate.force-open{
           <label class="group-lbl" for="viSource">Nguồn VI</label>
           <div class="group-right">
             <select class="ctrl-select" id="viSource">
-              <option value="auto_free">Tự động</option>
-              <option value="piper_vais">Piper vais1000</option>
-              <option value="piper_25h">Piper 25hours</option>
+              <option value="auto_free">Tự động (R2 Thiên Tâm)</option>
+              <option value="piper_vais">Piper Thiên Tâm (R2)</option>
               <option value="webspeech_vi">Web Speech</option>
               <option value="none">Chỉ chữ</option>
             </select>
@@ -1895,7 +1894,11 @@ const DONATE_CONFIG={
 const $=id=>document.getElementById(id);
 const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
 const EN_MODELS=['af_heart','am_michael','bf_emma'];
-const VI_FREE_VOICES=['vi_VN-vais1000-medium','vi_VN-25hours_single-low'];
+const VI_R2_BASE='https://pub-10e7d5d050bc4ace8d1c2661a4d0049f.r2.dev';
+const VI_R2_VOICE_ID='vi_VN-vais1000-medium';
+const VI_R2_ONNX_URL=VI_R2_BASE+'/thientam.onnx';
+const VI_R2_JSON_URL=VI_R2_BASE+'/thientam.onnx.json';
+const VI_FREE_VOICES=[VI_R2_VOICE_ID];
 const CACHE_NAME='interp-trainer-audio-v2';
 
 let items=[],units=[],kok=null,vits=null,vitsP=null,stop=false,isManualParse=false;
@@ -2603,23 +2606,92 @@ function ensureVitsLoaded(){
   return vitsP;
 }
 
+const _origFetch=window.fetch.bind(window);
+let _r2OnnxBlobP=null,_r2JsonBlobP=null;
+
+function mapPiperUrlToR2(url){
+  if(typeof url!=='string')return null;
+  if(!url.includes('piper-voices')&&!url.includes('vi_VN-'))return null;
+  if(url.endsWith('.onnx.json'))return VI_R2_JSON_URL;
+  if(url.endsWith('.onnx'))return VI_R2_ONNX_URL;
+  return null;
+}
+
+window.fetch=function(input,init){
+  const rawUrl=typeof input==='string'?input:(input&&input.url)||'';
+  const mapped=mapPiperUrlToR2(rawUrl);
+  if(mapped){
+    dbg('tts-vi','Redirecting Piper fetch to R2:',mapped);
+    return _origFetch(mapped,{mode:'cors',cache:'force-cache'});
+  }
+  return _origFetch(input,init);
+};
+
+async function fetchR2FileWithProgress(url,label,onStatus){
+  dbg('tts-vi','Fetching from R2:',url);
+  const resp=await _origFetch(url,{mode:'cors',cache:'force-cache'});
+  if(!resp.ok)throw new Error(`${label} HTTP ${resp.status} (${url})`);
+  const total=+(resp.headers.get('content-length')||0);
+  if(!resp.body||!total){
+    const blob=await resp.blob();
+    dbg('tts-vi',`Fetched ${label}: ${(blob.size/1024/1024).toFixed(2)} MB`);
+    return blob;
+  }
+  const reader=resp.body.getReader();
+  const chunks=[];
+  let loaded=0;
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    chunks.push(value);
+    loaded+=value.length;
+    if(onStatus)onStatus(`Đang tải giọng VI (R2): ${Math.round(loaded/total*100)}%`);
+  }
+  const blob=new Blob(chunks,{type:label.endsWith('.json')?'application/json':'application/octet-stream'});
+  dbg('tts-vi',`Fetched ${label}: ${(blob.size/1024/1024).toFixed(2)} MB`);
+  return blob;
+}
+
+async function storeVoiceInOpfs(voiceId,onnxBlob,jsonBlob){
+  if(!navigator.storage||!navigator.storage.getDirectory)return false;
+  try{
+    const root=await navigator.storage.getDirectory();
+    const dir=await root.getDirectoryHandle('piper',{create:true});
+    const writeFile=async(name,blob)=>{
+      const fh=await dir.getFileHandle(name,{create:true});
+      const w=await fh.createWritable();
+      await w.write(blob);
+      await w.close();
+    };
+    await writeFile(`${voiceId}.onnx`,onnxBlob);
+    await writeFile(`${voiceId}.onnx.json`,jsonBlob);
+    dbg('tts-vi','Stored voice in OPFS piper/',voiceId);
+    return true;
+  }catch(e){
+    console.warn('[OPFS store failed, will rely on fetch cache]',e);
+    return false;
+  }
+}
+
 function downloadVoice(id,onStatus){
   if(!voiceP.has(id)){
     const t0=performance.now();
-    dbg('tts-vi','Downloading voice',id);
-    voiceP.set(id,vits.download(id,p=>{
-      if(p&&p.total&&onStatus){
-        onStatus('Đang tải giọng VI: '+Math.round(p.loaded/p.total*100)+'%');
-      }
-    }).then(()=>{
+    dbg('tts-vi','Downloading R2 voice for',id);
+    const task=(async()=>{
+      if(!_r2OnnxBlobP)_r2OnnxBlobP=fetchR2FileWithProgress(VI_R2_ONNX_URL,'thientam.onnx',onStatus);
+      if(!_r2JsonBlobP)_r2JsonBlobP=fetchR2FileWithProgress(VI_R2_JSON_URL,'thientam.onnx.json',null);
+      const [onnxBlob,jsonBlob]=await Promise.all([_r2OnnxBlobP,_r2JsonBlobP]);
+      await storeVoiceInOpfs(id,onnxBlob,jsonBlob);
       downloadedVoices.add(id);
-      dbg('tts-vi','Voice downloaded ok',id);
-      logTime(`download VI voice ${id}`,t0);
-    }).catch(e=>{
-      console.error('[VITS download]',id,e);
+      dbg('tts-vi','R2 voice ready ok',id);
+      logTime(`download R2 VI voice ${id}`,t0);
+    })().catch(e=>{
+      console.error('[VITS R2 download]',id,e);
+      _r2OnnxBlobP=null;_r2JsonBlobP=null;
       voiceP.delete(id);
       throw e;
-    }));
+    });
+    voiceP.set(id,task);
   }
   return voiceP.get(id);
 }
