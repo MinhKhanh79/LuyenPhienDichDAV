@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luyện Phiên dịch (Beta) · Open Beta 0.1</title>
+<title>Luyện Phiên dịch (Beta) - Open Beta 0.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -94,9 +94,19 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   align-items:center;
   gap:8px;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
-  font-size:16px;
+  font-size:17px;
   font-weight:600;
   letter-spacing:-0.022em;
+}
+.ver-pill{
+  font-size:11px;
+  font-weight:500;
+  color:var(--mut);
+  background:var(--seg-bg);
+  padding:2px 8px;
+  border-radius:var(--r-pill);
+  letter-spacing:0;
+  white-space:nowrap;
 }
 .brand-mark{
   width:22px;
@@ -107,20 +117,10 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   align-items:center;
   justify-content:center;
   color:#FFFFFF;
-  font-size:11px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:-0.04em;
   box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35);
-}
-.ver-badge{
-  font-size:11px;
-  font-weight:600;
-  color:var(--acc);
-  background:var(--acc-soft);
-  padding:2px 8px;
-  border-radius:var(--r-pill);
-  letter-spacing:0.01em;
-  white-space:nowrap;
 }
 .hd-right{
   display:flex;
@@ -311,7 +311,7 @@ input[type="range"].apple-slider{
   width:108px;
   height:4px;
   border-radius:2px;
-  background:linear-gradient(to right,var(--acc) 0%,var(--acc) var(--pct,16.7%),var(--seg-bg) var(--pct,16.7%),var(--seg-bg) 100%);
+  background:linear-gradient(to right,var(--acc) 0%,var(--acc) var(--pct,40%),var(--seg-bg) var(--pct,40%),var(--seg-bg) 100%);
   outline:none;
   cursor:pointer;
 }
@@ -582,6 +582,96 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
   color:var(--mut);
   text-align:center;
   min-height:18px;
+}
+
+/* Inline Spinner & Audio Progress */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{
+  width:14px;
+  height:14px;
+  border:2px solid var(--bd-strong);
+  border-top-color:var(--acc);
+  border-radius:50%;
+  display:inline-block;
+  animation:spin .7s linear infinite;
+  flex-shrink:0;
+}
+.spin.lg{
+  width:28px;
+  height:28px;
+  border-width:3px;
+  margin:0 auto 12px;
+  display:block;
+}
+.start-btn-row{
+  display:flex;
+  gap:8px;
+}
+.start-btn-row .btn-primary{
+  flex:1;
+}
+.btn-gen{
+  background:var(--surface);
+  color:var(--acc);
+  border:0.5px solid var(--acc);
+  border-radius:var(--r-pill);
+  padding:13px 16px;
+  font-size:14.5px;
+  font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .15s,opacity .15s;
+}
+.btn-gen:hover:not(:disabled){background:var(--acc-soft)}
+.btn-gen:disabled{opacity:.38;cursor:not-allowed}
+.setup-st-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  align-items:center;
+}
+.setup-st-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  font-size:12.5px;
+  color:var(--mut);
+  min-height:18px;
+}
+.inline-prog{
+  width:100%;
+  height:4px;
+  background:var(--seg-bg);
+  border-radius:2px;
+  overflow:hidden;
+}
+.inline-prog-fill{
+  height:100%;
+  width:0%;
+  background:var(--acc);
+  border-radius:2px;
+  transition:width .2s ease;
+}
+
+/* Global Loading Popup Modal */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,0.34);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-backdrop .preload-box{
+  margin:0;
+  width:100%;
+  max-width:400px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.22);
 }
 
 /* Preload Card */
@@ -859,9 +949,9 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 <header class="hd">
   <div class="hd-inner">
     <div class="brand">
-      <span class="brand-mark">PD</span>
+      <span class="brand-mark">LP</span>
       <span>Luyện Phiên dịch (Beta)</span>
-      <span class="ver-badge">Open Beta 0.1</span>
+      <span class="ver-pill">Open Beta 0.1</span>
     </div>
     <div class="hd-right">
       <span class="status-pill"><span class="dot" id="ttsDot"></span><span id="ttsChipTxt">TTS đang tải</span></span>
@@ -882,7 +972,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 <section class="setup-wrap" id="setup">
   <div class="setup-head">
     <h1>Phiên luyện dịch</h1>
-    <p>Phiên dịch nối tiếp và song song EN-VI chạy trực tuyến trên trình duyệt, không cần cài đặt local · Open Beta 0.1</p>
+    <p>Phiên dịch nối tiếp và song song EN-VI chạy trực tuyến trên trình duyệt, không cần cài đặt local.</p>
   </div>
 
   <div class="setup-grid">
@@ -1000,21 +1090,35 @@ Yêu cầu:
       </details>
 
       <div class="start-area">
-        <button class="btn-primary" id="go" type="button" disabled>Bắt đầu</button>
-        <div class="setup-st" id="st">Sẵn sàng.</div>
+        <div class="start-btn-row">
+          <button class="btn-gen" id="genAudioBtn" type="button" disabled>Tạo audio</button>
+          <button class="btn-primary" id="go" type="button" disabled>Bắt đầu</button>
+        </div>
+        <div class="setup-st-wrap">
+          <div class="setup-st-row">
+            <span class="spin" id="stSpin" hidden></span>
+            <span class="setup-st" id="st" style="min-height:auto">Sẵn sàng.</span>
+          </div>
+          <div class="inline-prog" id="bgProgWrap" hidden>
+            <div class="inline-prog-fill" id="bgProgBar"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PRELOAD OVERLAY -->
-<div class="preload-box" id="preloadCard" hidden>
-  <div style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Đang chuẩn bị âm thanh</div>
-  <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang preload...</div>
-  <div class="prog-track"><div class="prog-fill" id="preloadBar"></div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <span id="preloadPct" style="font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums">0%</span>
-    <button class="btn-text" id="cancelLoad" type="button">Hủy</button>
+<!-- GLOBAL LOADING POPUP -->
+<div class="modal-backdrop" id="preloadCard" hidden>
+  <div class="preload-box">
+    <span class="spin lg" id="preloadSpin"></span>
+    <div id="preloadTitle" style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Đang chuẩn bị âm thanh</div>
+    <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang tải...</div>
+    <div class="prog-track" id="preloadTrack"><div class="prog-fill" id="preloadBar"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span id="preloadPct" style="font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums">0%</span>
+      <button class="btn-text" id="cancelLoad" type="button">Đóng / Hủy</button>
+    </div>
   </div>
 </div>
 
@@ -1068,7 +1172,7 @@ const $=id=>document.getElementById(id);
 const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
 const EN_MODELS=['af_heart','am_michael','bf_emma'];
 const VI_FREE_VOICES=['vi_VN-vais1000-medium','vi_VN-25hours_single-low'];
-const CACHE_NAME='luyen-phien-dich-audio-v1';
+const CACHE_NAME='interp-trainer-audio-v1';
 
 let items=[],units=[],kok=null,vits=null,vitsP=null,stop=false,isManualParse=false;
 let kokDevice='wasm';
@@ -1082,7 +1186,43 @@ let sessionRecords=[];
 let bgGenId=0;
 const downloadedVoices=new Set();
 
-const st=t=>{$('st').textContent=t};
+const st=(t,opts={})=>{
+  $('st').textContent=t;
+  const spin=$('stSpin');
+  const wrap=$('bgProgWrap');
+  const bar=$('bgProgBar');
+  if(spin)spin.hidden=!opts.loading;
+  if(wrap && bar){
+    if(typeof opts.pct==='number'){
+      wrap.hidden=false;
+      bar.style.width=Math.max(0,Math.min(100,opts.pct))+'%';
+    }else if(!opts.loading){
+      wrap.hidden=true;
+      bar.style.width='0%';
+    }
+  }
+};
+
+function showLoadingPopup(title, msg, pct=null, allowCancel=true){
+  $('preloadTitle').textContent=title||'Đang tải...';
+  $('preloadMsg').textContent=msg||'Vui lòng chờ...';
+  $('preloadCard').hidden=false;
+  const track=$('preloadTrack');
+  if(typeof pct==='number'){
+    track.hidden=false;
+    const clamped=Math.max(0,Math.min(100,Math.round(pct)));
+    $('preloadBar').style.width=clamped+'%';
+    $('preloadPct').textContent=clamped+'%';
+  }else{
+    track.hidden=false;
+    $('preloadBar').style.width='35%';
+    $('preloadPct').textContent='...';
+  }
+  $('cancelLoad').hidden=!allowCancel;
+}
+function hideLoadingPopup(){
+  $('preloadCard').hidden=true;
+}
 const logTime=(label,t0)=>{
   const ms=(performance.now()-t0).toFixed(1);
   console.log(`[Timing] ${label}: ${ms} ms`);
@@ -1232,8 +1372,14 @@ $('clearBtn').onclick=()=>{
   $('tabChunk').textContent='Chunk (0)';
   $('preview').innerHTML='<div class="empty-hint">Chưa có nội dung đề.</div>';
   $('go').disabled=true;
+  $('genAudioBtn').disabled=true;
   setEditorTab('text');
   st('Đã xóa nội dung đề.');
+};
+
+$('genAudioBtn').onclick=()=>{
+  if(!items.length)return;
+  startBackgroundQueue(buildChunks(), true);
 };
 
 /* ---------- Browser Audio Cache + In-Flight Promise Deduplication ---------- */
@@ -1387,11 +1533,13 @@ function render(manual=false){
 
   if(!items.length){
     $('go').disabled=true;
+    $('genAudioBtn').disabled=true;
     st('Chưa có đề hợp lệ.');
     return;
   }
-  st((manual?'Đã phân tích ':'Đã cập nhật ')+chs.length+' chunk - đang tạo audio nền...');
-  startBackgroundQueue(chs);
+  $('genAudioBtn').disabled=false;
+  $('go').disabled=false;
+  st((manual?'Đã phân tích ':'Đã cập nhật ')+chs.length+' chunk. Nhấn "Tạo audio" để gen trước hoặc "Bắt đầu" luôn.');
 }
 
 $('src').addEventListener('input',()=>{
@@ -1439,6 +1587,7 @@ function buildPlan(){
 
 /* ---------- Kokoro EN in Web Worker + VI TTS ---------- */
 function wav(f32,sr){
+  // Khong tu dong nen/normalize manh de tranh meo tieng. Chi ha nhe neu vuot nguong 0.98.
   let peak=0;
   for(let i=0;i<f32.length;i++){
     const a=Math.abs(f32[i]);
@@ -1594,6 +1743,7 @@ async function requestMicPermissionOnOpen(){
 
 async function autoInitTtsOnOpen(){
   checkWhisperHealth();
+  st('Đang tải model TTS...', {loading:true, pct:20});
   await requestMicPermissionOnOpen();
   const src=$('viSource').value;
   const vi=(async()=>{
@@ -1603,6 +1753,7 @@ async function autoInitTtsOnOpen(){
   const en=ensureKokoroWorker().catch(()=>null);
   await Promise.all([en,vi]);
   setTtsStatus({ready:!!kok,device:kokDevice});
+  st(items.length?'Sẵn sàng. Nhấn "Tạo audio" hoặc "Bắt đầu".':'Sẵn sàng.', {loading:false});
 }
 
 function synthEn(text,spk,onStatus){
@@ -1622,11 +1773,14 @@ function synthEn(text,spk,onStatus){
 $('testEn').onclick=async()=>{
   $('testEn').disabled=true;
   try{
+    showLoadingPopup('Đang tải giọng EN', 'Đang khởi tạo Kokoro EN và tạo câu mẫu...', null, false);
+    const a=await synthEn('Hello, this is a consecutive interpreting voice check.',0,m=>showLoadingPopup('Đang tải giọng EN', m, null, false));
+    hideLoadingPopup();
     st('Đang đọc thử tiếng Anh...');
-    const a=await synthEn('Hello, this is a consecutive interpreting voice check.',0,st);
     await playUrl(a.url,+$('spd').value);
     st('Đã đọc thử tiếng Anh.');
   }catch(e){
+    hideLoadingPopup();
     showBanner('Lỗi test giọng EN: '+e.message);
   }finally{
     $('testEn').disabled=false;
@@ -1715,8 +1869,9 @@ function speakWebSpeechVi(text){
 $('testVi').onclick=async()=>{
   $('testVi').disabled=true;
   try{
-    st('Đang đọc thử tiếng Việt...');
-    const p=await prepareViAudio('Xin chào, đây là bài kiểm tra giọng đọc tiếng Việt cho phiên dịch nối tiếp.',st);
+    showLoadingPopup('Đang tải giọng VI', 'Đang chuẩn bị giọng tiếng Việt và tạo câu mẫu...', null, false);
+    const p=await prepareViAudio('Xin chào, đây là bài kiểm tra giọng đọc tiếng Việt cho phiên dịch nối tiếp.',m=>showLoadingPopup('Đang tải giọng VI', m, null, false));
+    hideLoadingPopup();
     if(p.mode==='audio'){
       await playUrl(p.url,+$('spd').value);
       st('Đã đọc thử tiếng Việt.');
@@ -1764,7 +1919,7 @@ function getSegmentPromise(c, onStatus){
   return p;
 }
 
-async function startBackgroundQueue(chunks){
+async function startBackgroundQueue(chunks, withPopup=false){
   const myGen=++bgGenId;
   const tQueue=performance.now();
   const tasks=[];
@@ -1774,29 +1929,82 @@ async function startBackgroundQueue(chunks){
     if(!seen.has(k)){seen.add(k);tasks.push(c);}
   }
 
-  const unlockThreshold=Math.min(2,tasks.length);
-  if(unlockThreshold===0){
-    $('go').disabled=false;
+  if(!tasks.length){
+    $('go').disabled=true;
+    $('genAudioBtn').disabled=true;
     return;
   }
 
+  $('genAudioBtn').disabled=false;
+  const total=tasks.length;
+  const unlockThreshold=Math.min(2,total);
   let doneCount=0;
-  for(let i=0;i<tasks.length;i++){
-    if(myGen!==bgGenId)return;
-    const c=tasks[i];
-    await getSegmentPromise(c, msg=>{
-      if(myGen===bgGenId)st(msg);
-    });
-    if(myGen!==bgGenId)return;
-    doneCount++;
-    if(doneCount>=unlockThreshold){
-      $('go').disabled=false;
-    }
-    st(`Đã tạo ${doneCount}/${tasks.length} đoạn audio nền...`);
+  let canceledByUser=false;
+  const origCancel=$('cancelLoad').onclick;
+  if(withPopup){
+    showLoadingPopup('Đang tạo audio', `Chuẩn bị 0/${total} đoạn...`, 0, true);
+    $('cancelLoad').onclick=()=>{
+      canceledByUser=true;
+      bgGenId++;
+      hideLoadingPopup();
+      st('Đã dừng tạo audio nền.');
+    };
   }
-  if(myGen===bgGenId){
-    logTime(`background queue complete (${tasks.length} segs)`,tQueue);
-    st(`Sẵn sàng (${tasks.length}/${tasks.length} đoạn).`);
+
+  const updateProgress=(extraMsg)=>{
+    if(myGen!==bgGenId||canceledByUser)return;
+    const pct=Math.round((doneCount/total)*100);
+    const label=extraMsg||`Đã tạo ${doneCount}/${total} đoạn audio (${pct}%)`;
+    st(label, {loading: doneCount<total, pct});
+    if(withPopup)showLoadingPopup('Đang tạo audio', label, pct, true);
+    if(doneCount>=unlockThreshold)$('go').disabled=false;
+  };
+
+  updateProgress(`Đang tạo 0/${total} đoạn audio...`);
+
+  // Tối ưu tốc độ: tách EN (Web Worker Kokoro) và VI (Piper/WebSpeech) chạy song song
+  const enTasks=tasks.filter(c=>c.lang==='en');
+  const viTasks=tasks.filter(c=>c.lang!=='en');
+
+  const runPool=async(list, concurrency=2)=>{
+    let idx=0;
+    const workers=Array.from({length:Math.min(concurrency,list.length)},async()=>{
+      while(idx<list.length && myGen===bgGenId && !canceledByUser){
+        const item=list[idx++];
+        await getSegmentPromise(item, msg=>{
+          if(myGen===bgGenId && !canceledByUser){
+            const pct=Math.round((doneCount/total)*100);
+            st(msg, {loading:true, pct});
+            if(withPopup)showLoadingPopup('Đang tạo audio', msg, pct, true);
+          }
+        });
+        if(myGen!==bgGenId || canceledByUser)return;
+        doneCount++;
+        updateProgress();
+      }
+    });
+    await Promise.all(workers);
+  };
+
+  await Promise.all([
+    runPool(enTasks, 2),
+    runPool(viTasks, 2)
+  ]);
+
+  if(withPopup)$('cancelLoad').onclick=origCancel;
+
+  if(myGen===bgGenId && !canceledByUser){
+    logTime(`background queue complete (${total} segs)`,tQueue);
+    st(`Sẵn sàng (${total}/${total} đoạn).`, {loading:false, pct:100});
+    setTimeout(()=>{
+      if(myGen===bgGenId && $('bgProgBar') && $('bgProgBar').style.width==='100%'){
+        $('bgProgWrap').hidden=true;
+      }
+    },1200);
+    if(withPopup){
+      showLoadingPopup('Hoàn tất', `Đã tạo xong ${total}/${total} đoạn audio.`, 100, false);
+      setTimeout(hideLoadingPopup, 320);
+    }
   }
 }
 
@@ -1820,9 +2028,7 @@ async function preloadRemainingUnits(planUnits){
   const needsWait=states.some(s=>s!=='ready');
 
   if(needsWait){
-    $('preloadCard').hidden=false;
-    $('preloadBar').style.width='0%';
-    $('preloadPct').textContent='0%';
+    showLoadingPopup('Đang chuẩn bị âm thanh', 'Đang chờ các đoạn audio còn lại...', 0, true);
   }
 
   for(let i=0;i<tasks.length;i++){
@@ -2536,8 +2742,8 @@ function addResultItem(r){
 }
 
 const warns=[];
-if(!window.isSecureContext)warns.push('Cần mở qua HTTPS hoặc http://localhost để dùng micro.');
-if(!SR)warns.push('Trình duyệt không hỗ trợ Web Speech API; vẫn ghi âm và dùng Whisper Cloud nếu đã cấu hình.');
+if(!window.isSecureContext)warns.push('Cần mở qua http://localhost:8080 để dùng micro.');
+if(!SR)warns.push('Trình duyệt không hỗ trợ Web Speech API; vẫn ghi âm và dùng Whisper nếu có.');
 if(warns.length)showBanner(warns.join(' '));
 
 autoInitTtsOnOpen();
