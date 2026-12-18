@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luyện Phiên dịch (Beta) - Open Beta 0.3</title>
+<title>Luyện Phiên dịch by Mika</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1097,7 +1097,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
     <div class="brand">
       <span class="brand-mark">LP</span>
       <span>Luyện Phiên dịch (Beta)</span>
-      <span class="ver-pill">Open Beta 0.2</span>
+      <span class="ver-pill">Open Beta 0.5</span>
     </div>
     <div class="hd-right">
       <span class="status-pill"><span class="dot" id="ttsDot"></span><span id="ttsChipTxt">TTS đang tải</span></span>
@@ -1119,7 +1119,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 <section class="setup-wrap" id="setup">
   <div class="setup-head">
     <h1>Translation Session</h1>
-    <p>]By Mika</p>
+    <p>By Mika</p>
   </div>
 
   <div class="setup-grid">
@@ -1130,8 +1130,8 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
           <button type="button" id="tabChunk">Chunk (0)</button>
         </div>
         <div class="editor-actions">
-          <button class="btn-text" id="sampleBtn" type="button">Đề mẫu</button>
-          <button class="btn-text" id="clearBtn" type="button">Xóa</button>
+          <button class="btn-text" id="sampleBtn" type="button">Đề mẫu để test</button>
+          <button class="btn-text" id="clearBtn" type="button">Xóa hết</button>
         </div>
       </div>
 
@@ -1168,7 +1168,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
   <div class="preload-box">
     <span class="spin lg" id="preloadSpin"></span>
     <div id="preloadTitle" style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Đang chuẩn bị âm thanh</div>
-    <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang tải...</div>
+    <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang tải, chờ xíu nha...</div>
     <div class="prog-track" id="preloadTrack"><div class="prog-fill" id="preloadBar"></div></div>
     <div style="display:flex;justify-content:space-between;align-items:center">
       <span id="preloadPct" style="font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums">0%</span>
@@ -1215,7 +1215,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 <!-- MÀN HÌNH 3: KẾT QUẢ -->
 <section class="res-screen" id="resScreen" hidden>
   <div class="res-hd">
-    <h2>Kết quả buổi luyện</h2>
+    <h2>TỔNG KẾT BUỔI LUYỆN</h2>
     <button class="btn-quiet" id="backSetup" type="button">Về Setup</button>
   </div>
   <div class="summary-strip" id="summaryStrip"></div>
@@ -1224,7 +1224,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 
 <!-- FOOTER -->
 <footer class="site-footer">
-  <span>Luyện Phiên dịch (Beta) - Open Beta 0.2 - © 2026 Bùi Minh Khánh</span>
+  <span>Luyện Phiên dịch (Beta) - Open Beta 0.5 - © 2026 Bùi Minh Khánh</span>
   <nav class="footer-links" aria-label="Pháp lý">
     <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/TERMS_OF_USE.md" target="_blank" rel="noopener noreferrer">Terms of Use</a>
     <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
@@ -1251,7 +1251,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
     <div class="set-sec">Giao diện</div>
     <div class="group-card">
       <div class="group-row">
-        <span class="group-lbl">Chế độ hiển thị</span>
+        <span class="group-lbl">CHỌN THEME</span>
         <div class="seg" id="themeSeg">
           <button type="button" data-t="light">Sáng</button>
           <button type="button" data-t="dark">Tối</button>
@@ -1265,9 +1265,9 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
           <span class="group-lbl">Chế độ luyện</span>
           <div class="seg full" id="modeSeg">
             <button type="button" data-mode="exam" class="active">Thi thật</button>
-            <button type="button" data-mode="chunk">Chunk</button>
-            <button type="button" data-mode="full">Full</button>
-            <button type="button" data-mode="simul">Simul</button>
+            <button type="button" data-mode="chunk">Từng chunk</button>
+            <button type="button" data-mode="full">Chỉ nghe Full</button>
+            <button type="button" data-mode="simul">[MỚI] DỊCH NỐI TIẾP</button>
           </div>
           <select id="mode" hidden>
             <option value="exam" selected>Thi thật</option>
@@ -1318,7 +1318,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
     <details class="sys-disclose">
         <summary>Template prompt gen đề</summary>
         <div class="disclose-body">
-          <pre class="tpl-pre" id="tplBox">Hãy tạo một bài luyện phiên dịch nối tiếp dài khoảng 6-8 lượt đối thoại giữa A và B về chủ đề [CHỦ ĐỀ: giáo dục / kinh tế / ngoại giao / khí hậu].
+          <pre class="tpl-pre" id="tplBox">Hãy tạo một bài luyện phiên dịch nối tiếp dài khoảng 6-8 lượt đối thoại giữa A và B về chủ đề [viết chủ đề ở đây].
 Yêu cầu:
 1. Mỗi lượt 1 dòng, bắt đầu bằng "A: " hoặc "B: ".
 2. Lượt lẻ tiếng Việt, lượt chẵn tiếng Anh, mỗi lượt khoảng 35-55 từ.
