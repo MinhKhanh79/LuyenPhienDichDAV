@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luyện Phiên dịch (Beta) · Open Beta 0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#FAFAFC;
+  --chrome:rgba(245,245,247,0.78);
+  --fg:#1D1D1F;
+  --mut:#6E6E73;
+  --mut-2:#86868B;
+  --bd:rgba(0,0,0,0.08);
+  --bd-strong:rgba(0,0,0,0.14);
+  --acc:#0071E3;
+  --acc-hover:#0077ED;
+  --acc-soft:rgba(0,113,227,0.10);
+  --ok:#34C759;
+  --err:#FF3B30;
+  --err-soft:rgba(255,59,48,0.10);
+  --seg-bg:rgba(118,118,128,0.12);
+  --shadow-card:0 1px 2px rgba(0,0,0,0.04),0 6px 24px rgba(0,0,0,0.04);
+  --shadow-thumb:0 1px 4px rgba(0,0,0,0.18),0 0 1px rgba(0,0,0,0.08);
+  --shadow-seg:0 1px 3px rgba(0,0,0,0.08),0 0 0 0.5px rgba(0,0,0,0.04);
+  --r-card:18px;
+  --r-ctrl:10px;
+  --r-pill:999px;
+}
+
+html[data-theme="dark"]{
+  --bg:#000000;
+  --surface:#1C1C1E;
+  --surface-2:#242426;
+  --chrome:rgba(0,0,0,0.72);
+  --fg:#F5F5F7;
+  --mut:#98989D;
+  --mut-2:#6E6E73;
+  --bd:rgba(255,255,255,0.10);
+  --bd-strong:rgba(255,255,255,0.18);
+  --acc:#0A84FF;
+  --acc-hover:#2997FF;
+  --acc-soft:rgba(10,132,255,0.18);
+  --ok:#30D158;
+  --err:#FF453A;
+  --err-soft:rgba(255,69,58,0.18);
+  --seg-bg:rgba(118,118,128,0.24);
+  --shadow-card:0 0 0 0.5px rgba(255,255,255,0.08);
+  --shadow-thumb:0 1px 4px rgba(0,0,0,0.45);
+  --shadow-seg:0 1px 3px rgba(0,0,0,0.35),0 0 0 0.5px rgba(255,255,255,0.08);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font:400 15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+[hidden]{display:none!important}
+button,input,select,textarea{font-family:inherit;color:inherit}
+
+/* Sticky Frosted Header */
+.hd{
+  position:sticky;
+  top:0;
+  z-index:40;
+  height:52px;
+  background:var(--chrome);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:0.5px solid var(--bd);
+}
+.hd-inner{
+  height:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:-0.022em;
+}
+.brand-mark{
+  width:22px;
+  height:22px;
+  border-radius:6px;
+  background:linear-gradient(145deg,#0A84FF,#0055B8);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#FFFFFF;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:-0.04em;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35);
+}
+.ver-badge{
+  font-size:11px;
+  font-weight:600;
+  color:var(--acc);
+  background:var(--acc-soft);
+  padding:2px 8px;
+  border-radius:var(--r-pill);
+  letter-spacing:0.01em;
+  white-space:nowrap;
+}
+.hd-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:var(--mut);
+}
+.status-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:26px;
+  padding:0 10px;
+  border-radius:var(--r-pill);
+  background:var(--seg-bg);
+  color:var(--fg);
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+}
+.dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--mut-2);
+  flex-shrink:0;
+}
+.dot.ok{background:var(--ok)}
+.dot.err{background:var(--err)}
+
+.btn-theme{
+  height:26px;
+  padding:0 11px;
+  border-radius:var(--r-pill);
+  border:0.5px solid var(--bd-strong);
+  background:var(--surface);
+  color:var(--fg);
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.btn-theme:hover{background:var(--seg-bg)}
+
+/* Buttons */
+.btn-primary{
+  background:var(--acc);
+  color:#FFFFFF;
+  border:0;
+  border-radius:var(--r-pill);
+  padding:11px 28px;
+  font-size:15px;
+  font-weight:500;
+  letter-spacing:-0.01em;
+  cursor:pointer;
+  line-height:1.2;
+  transition:background .15s,transform .1s,opacity .15s;
+}
+.btn-primary:hover:not(:disabled){background:var(--acc-hover)}
+.btn-primary:active:not(:disabled){transform:scale(0.985)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+
+.btn-text{
+  background:transparent;
+  color:var(--acc);
+  border:0;
+  border-radius:8px;
+  padding:5px 9px;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .15s;
+}
+.btn-text:hover:not(:disabled){background:var(--acc-soft)}
+.btn-text:disabled{opacity:.4;cursor:not-allowed}
+
+.btn-quiet{
+  background:var(--surface);
+  color:var(--fg);
+  border:0.5px solid var(--bd-strong);
+  border-radius:var(--r-pill);
+  padding:6px 14px;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .15s;
+}
+.btn-quiet:hover:not(:disabled){background:var(--seg-bg)}
+
+/* Banner */
+.banner{
+  max-width:1080px;
+  margin:14px auto 0;
+  padding:0 24px;
+}
+.banner-inner{
+  background:var(--err-soft);
+  color:var(--err);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:13px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.banner-inner.info{
+  background:var(--acc-soft);
+  color:var(--acc);
+}
+
+/* Segmented Control (macOS/iOS style) */
+.seg{
+  display:inline-flex;
+  background:var(--seg-bg);
+  border-radius:9px;
+  padding:2px;
+  gap:2px;
+}
+.seg button{
+  background:transparent;
+  color:var(--fg);
+  border:0;
+  border-radius:7px;
+  padding:5px 13px;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .18s,box-shadow .18s;
+}
+.seg button.active{
+  background:var(--surface);
+  box-shadow:var(--shadow-seg);
+}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1;text-align:center;padding:6px 6px}
+
+/* Inputs & Selects */
+.ctrl-select{
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  border:0;
+  color:var(--mut);
+  font-size:14px;
+  padding:4px 18px 4px 6px;
+  cursor:pointer;
+  text-align:right;
+  text-align-last:right;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2386868B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 2px center;
+}
+.ctrl-select:hover,.ctrl-select:focus{color:var(--fg);outline:none}
+
+.ctrl-num{
+  width:56px;
+  background:var(--seg-bg);
+  border:0;
+  border-radius:8px;
+  padding:5px 8px;
+  font-size:14px;
+  font-weight:500;
+  text-align:center;
+  color:var(--fg);
+  font-variant-numeric:tabular-nums;
+}
+.ctrl-num:focus{outline:2px solid var(--acc);outline-offset:-1px}
+
+.ctrl-text{
+  width:100%;
+  background:var(--bg);
+  border:0.5px solid var(--bd-strong);
+  border-radius:9px;
+  padding:7px 11px;
+  font-size:13px;
+  color:var(--fg);
+}
+.ctrl-text:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+
+/* Range Slider (Apple tinted fill) */
+input[type="range"].apple-slider{
+  -webkit-appearance:none;
+  appearance:none;
+  width:108px;
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(to right,var(--acc) 0%,var(--acc) var(--pct,16.7%),var(--seg-bg) var(--pct,16.7%),var(--seg-bg) 100%);
+  outline:none;
+  cursor:pointer;
+}
+input[type="range"].apple-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#FFFFFF;
+  box-shadow:var(--shadow-thumb);
+  cursor:pointer;
+  transition:transform .1s;
+}
+input[type="range"].apple-slider::-webkit-slider-thumb:active{transform:scale(1.08)}
+input[type="range"].apple-slider::-moz-range-thumb{
+  width:18px;
+  height:18px;
+  border:0;
+  border-radius:50%;
+  background:#FFFFFF;
+  box-shadow:var(--shadow-thumb);
+  cursor:pointer;
+}
+
+/* Screen 1: Setup */
+.setup-wrap{
+  max-width:1080px;
+  margin:0 auto;
+  padding:24px 24px 56px;
+}
+.setup-head{
+  margin-bottom:20px;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.setup-head h1{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-0.028em;
+}
+.setup-head p{
+  margin:0;
+  font-size:14px;
+  color:var(--mut);
+}
+
+.setup-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 336px;
+  gap:20px;
+  align-items:start;
+}
+@media(max-width:860px){
+  .setup-grid{grid-template-columns:1fr}
+}
+
+/* Notes-style Editor Card */
+.editor-surface{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:18px 22px 22px;
+  min-height:500px;
+  display:flex;
+  flex-direction:column;
+}
+.editor-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:14px;
+  margin-bottom:14px;
+  border-bottom:0.5px solid var(--bd);
+}
+.editor-actions{
+  display:flex;
+  align-items:center;
+  gap:2px;
+}
+#src{
+  flex:1;
+  width:100%;
+  min-height:400px;
+  border:0;
+  background:transparent;
+  resize:none;
+  padding:0;
+  font-size:15.5px;
+  line-height:1.68;
+  letter-spacing:-0.006em;
+  color:var(--fg);
+  outline:none;
+}
+#src::placeholder{color:var(--mut-2)}
+
+/* Chunk list */
+.chunk-list{display:flex;flex-direction:column}
+.chunk-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 4px;
+  border-bottom:0.5px solid var(--bd);
+  font-size:15px;
+  line-height:1.45;
+}
+.chunk-row:last-child{border-bottom:0}
+.chunk-idx{
+  width:22px;
+  font-size:13px;
+  font-weight:500;
+  color:var(--mut-2);
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+.chunk-txt{
+  flex:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--fg);
+}
+.chunk-dir{
+  background:var(--seg-bg);
+  border:0;
+  padding:4px 10px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--mut);
+  cursor:pointer;
+  border-radius:var(--r-pill);
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:background .15s,color .15s;
+}
+.chunk-dir:hover{
+  color:var(--acc);
+  background:var(--acc-soft);
+}
+.empty-hint{
+  color:var(--mut);
+  font-size:14px;
+  padding:36px 0;
+  text-align:center;
+}
+
+/* iOS/macOS Grouped Settings */
+.settings-col{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.group-card{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+.group-row{
+  position:relative;
+  min-height:48px;
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:14.5px;
+}
+.group-row + .group-row::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:16px;
+  right:0;
+  height:0.5px;
+  background:var(--bd);
+}
+.group-row.stack{
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  padding:13px 16px;
+}
+.group-lbl{
+  color:var(--fg);
+  font-weight:400;
+  white-space:nowrap;
+}
+.group-right{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.spd-val{
+  font-size:13px;
+  font-weight:500;
+  color:var(--mut);
+  font-variant-numeric:tabular-nums;
+  min-width:38px;
+  text-align:right;
+}
+
+details.sys-disclose{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+details.sys-disclose summary{
+  list-style:none;
+  min-height:44px;
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  font-size:13.5px;
+  font-weight:500;
+  color:var(--fg);
+}
+details.sys-disclose summary::-webkit-details-marker{display:none}
+details.sys-disclose summary::after{
+  content:"›";
+  font-size:18px;
+  color:var(--mut-2);
+  line-height:1;
+  transition:transform .18s ease;
+}
+details.sys-disclose[open] summary::after{transform:rotate(90deg)}
+.disclose-body{
+  padding:0 16px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.tpl-pre{
+  margin:0;
+  padding:11px 12px;
+  background:var(--bg);
+  border-radius:10px;
+  font-size:12.5px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  color:var(--mut);
+}
+
+.start-area{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding-top:4px;
+}
+.start-area .btn-primary{
+  width:100%;
+  padding:13px 24px;
+  font-size:15.5px;
+  font-weight:600;
+}
+.setup-st{
+  font-size:12.5px;
+  color:var(--mut);
+  text-align:center;
+  min-height:18px;
+}
+
+/* Preload Card */
+.preload-box{
+  max-width:420px;
+  margin:96px auto;
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:28px;
+  text-align:center;
+}
+.prog-track{
+  width:100%;
+  height:5px;
+  background:var(--seg-bg);
+  border-radius:3px;
+  overflow:hidden;
+  margin:18px 0 12px;
+}
+.prog-fill{height:100%;width:0%;background:var(--acc);transition:width .2s ease}
+
+/* Screen 2: Practice (Voice Memos inspired) */
+.play-screen{
+  max-width:740px;
+  min-height:calc(100vh - 52px);
+  margin:0 auto;
+  padding:20px 24px 36px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+}
+.play-top{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.play-prog{
+  flex:1;
+  height:5px;
+  background:var(--seg-bg);
+  border-radius:3px;
+  overflow:hidden;
+}
+.play-prog-fill{
+  height:100%;
+  width:0%;
+  background:var(--acc);
+  border-radius:3px;
+  transition:width .25s ease;
+}
+.play-step{
+  font-size:13px;
+  font-weight:500;
+  color:var(--mut);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.play-center{
+  text-align:center;
+  padding:12px 0;
+}
+.phase-lbl{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 12px;
+  border-radius:var(--r-pill);
+  background:var(--acc-soft);
+  font-size:13px;
+  font-weight:600;
+  color:var(--acc);
+  margin-bottom:14px;
+}
+.phase-lbl.rec{background:var(--err-soft);color:var(--err)}
+.phase-lbl.wait{background:var(--seg-bg);color:var(--mut)}
+.clock-big{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+  font-size:44px;
+  font-weight:600;
+  letter-spacing:-0.03em;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  color:var(--fg);
+}
+.prompt-line{
+  margin:18px auto 0;
+  font-size:17px;
+  line-height:1.52;
+  color:var(--fg);
+  max-width:580px;
+  white-space:pre-line;
+}
+.wave-panel{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:18px 22px;
+}
+#wave{
+  width:100%;
+  height:76px;
+  display:block;
+}
+.wave-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12.5px;
+  color:var(--mut);
+  margin-top:10px;
+}
+.warn-inline{
+  color:var(--err);
+  font-size:12.5px;
+  font-weight:500;
+}
+.tr-panel{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:18px 22px;
+  min-height:104px;
+}
+.tr-lbl{
+  font-size:12px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  color:var(--mut-2);
+  margin-bottom:8px;
+}
+.tr-live{
+  font-size:16px;
+  line-height:1.55;
+  color:var(--fg);
+}
+.play-foot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+.play-foot .btn-primary{
+  min-width:220px;
+  padding:13px 32px;
+  font-size:15.5px;
+  font-weight:600;
+}
+
+/* Screen 3: Results */
+.res-screen{
+  max-width:1080px;
+  margin:0 auto;
+  padding:24px 24px 64px;
+}
+.res-hd{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+.res-hd h2{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-0.028em;
+}
+.summary-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:14px;
+  margin-bottom:22px;
+}
+.sum-cell{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  padding:18px 20px;
+}
+.sum-cell .k{font-size:12.5px;font-weight:500;color:var(--mut)}
+.sum-cell .v{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:-0.025em;
+  font-variant-numeric:tabular-nums;
+  margin-top:4px;
+}
+.acc-item{
+  background:var(--surface);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-card);
+  margin-bottom:14px;
+  overflow:hidden;
+}
+.acc-sum{
+  list-style:none;
+  cursor:pointer;
+  padding:16px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:15px;
+  font-weight:600;
+}
+.acc-sum::-webkit-details-marker{display:none}
+.acc-metrics{
+  font-size:13px;
+  font-weight:400;
+  color:var(--mut);
+  font-variant-numeric:tabular-nums;
+}
+.acc-body{
+  padding:0 22px 22px;
+  border-top:0.5px solid var(--bd);
+}
+.pair-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  padding-top:18px;
+}
+@media(max-width:760px){
+  .pair-grid{grid-template-columns:1fr}
+}
+.col-lbl{
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--mut);
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.src-quote{
+  margin:0;
+  white-space:pre-wrap;
+  font-size:15px;
+  line-height:1.62;
+  color:var(--fg);
+}
+.edit-tr{
+  width:100%;
+  min-height:96px;
+  resize:vertical;
+  font-size:15px;
+  line-height:1.55;
+  background:var(--bg);
+  border:0.5px solid var(--bd-strong);
+  border-radius:10px;
+  padding:10px 12px;
+  color:var(--fg);
+}
+.edit-tr:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.rec-bar{
+  margin-top:16px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.rec-bar audio{height:36px;flex:1;min-width:220px}
+.dl-link{font-size:13px;font-weight:500;color:var(--acc);text-decoration:none}
+.dl-link:hover{text-decoration:underline}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="hd-inner">
+    <div class="brand">
+      <span class="brand-mark">PD</span>
+      <span>Luyện Phiên dịch (Beta)</span>
+      <span class="ver-badge">Open Beta 0.1</span>
+    </div>
+    <div class="hd-right">
+      <span class="status-pill"><span class="dot" id="ttsDot"></span><span id="ttsChipTxt">TTS đang tải</span></span>
+      <span class="status-pill"><span class="dot" id="whDot"></span><span id="whChipTxt">STT Online</span></span>
+      <button class="btn-theme" id="themeBtn" type="button">Tối</button>
+    </div>
+  </div>
+</header>
+
+<div class="banner" id="warn" hidden>
+  <div class="banner-inner" id="warnBox">
+    <span id="warnTxt"></span>
+    <button class="btn-text" id="hideWarn" type="button">Ẩn</button>
+  </div>
+</div>
+
+<!-- MÀN HÌNH 1: SETUP -->
+<section class="setup-wrap" id="setup">
+  <div class="setup-head">
+    <h1>Phiên luyện dịch</h1>
+    <p>Phiên dịch nối tiếp và song song EN-VI chạy trực tuyến trên trình duyệt, không cần cài đặt local · Open Beta 0.1</p>
+  </div>
+
+  <div class="setup-grid">
+    <div class="editor-surface">
+      <div class="editor-top">
+        <div class="seg" role="tablist">
+          <button type="button" id="tabText" class="active">Văn bản</button>
+          <button type="button" id="tabChunk">Chunk (0)</button>
+        </div>
+        <div class="editor-actions">
+          <button class="btn-text" id="sampleBtn" type="button">Đề mẫu</button>
+          <button class="btn-text" id="clearBtn" type="button">Xóa</button>
+        </div>
+      </div>
+
+      <div id="paneText" style="flex:1;display:flex">
+        <textarea id="src" placeholder="Dán hội thoại hoặc đoạn văn luyện dịch vào đây...&#10;&#10;Ví dụ:&#10;A: Nhiều sinh viên hiện nay ra trường có bằng cấp tốt nhưng vẫn thiếu kỹ năng thực hành.&#10;B: Universities need to embed experiential learning directly into the curriculum."></textarea>
+      </div>
+
+      <div id="paneChunk" hidden>
+        <div class="chunk-list" id="preview">
+          <div class="empty-hint">Chưa có nội dung đề.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-col">
+      <div class="group-card">
+        <div class="group-row stack">
+          <span class="group-lbl">Chế độ luyện</span>
+          <div class="seg full" id="modeSeg">
+            <button type="button" data-mode="exam" class="active">Thi thật</button>
+            <button type="button" data-mode="chunk">Chunk</button>
+            <button type="button" data-mode="full">Full</button>
+            <button type="button" data-mode="simul">Simul</button>
+          </div>
+          <select id="mode" hidden>
+            <option value="exam" selected>Thi thật</option>
+            <option value="chunk">Chunk</option>
+            <option value="full">Full</option>
+            <option value="simul">Simultaneous</option>
+          </select>
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="n">Số câu / chunk</label>
+          <input class="ctrl-num" id="n" type="number" min="1" max="6" value="2">
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="spd">Tốc độ đọc</label>
+          <div class="group-right">
+            <input class="apple-slider" id="spd" type="range" min="0.7" max="1.3" step="0.05" value="0.8" style="--pct:16.7%">
+            <span class="spd-val" id="spdv">0.80x</span>
+          </div>
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="enModel">Giọng EN</label>
+          <div class="group-right">
+            <select class="ctrl-select" id="enModel">
+              <option value="auto">Tự đổi</option>
+              <option value="af_heart" selected>af_heart</option>
+              <option value="am_michael">am_michael</option>
+              <option value="bf_emma">bf_emma</option>
+            </select>
+            <button class="btn-text" id="testEn" type="button">Nghe</button>
+          </div>
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="viSource">Nguồn VI</label>
+          <div class="group-right">
+            <select class="ctrl-select" id="viSource">
+              <option value="auto_free">Tự động</option>
+              <option value="piper_vais">Piper vais1000</option>
+              <option value="piper_25h">Piper 25hours</option>
+              <option value="webspeech_vi">Web Speech</option>
+              <option value="none">Chỉ chữ</option>
+            </select>
+            <button class="btn-text" id="testVi" type="button">Nghe</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="sys-disclose">
+        <summary>Template prompt gen đề</summary>
+        <div class="disclose-body">
+          <pre class="tpl-pre" id="tplBox">Hãy tạo một bài luyện phiên dịch nối tiếp dài khoảng 6-8 lượt đối thoại giữa A và B về chủ đề [CHỦ ĐỀ: giáo dục / kinh tế / ngoại giao / khí hậu].
+Yêu cầu:
+1. Mỗi lượt 1 dòng, bắt đầu bằng "A: " hoặc "B: ".
+2. Lượt lẻ tiếng Việt, lượt chẵn tiếng Anh, mỗi lượt khoảng 35-55 từ.
+3. Có số liệu, năm, tỷ lệ phần trăm hoặc thuật ngữ để luyện note-taking.
+4. Không thêm lời mở đầu hay giải thích.</pre>
+          <button class="btn-text" id="copyTpl" type="button" style="align-self:flex-start">Copy template</button>
+        </div>
+      </details>
+
+      <details class="sys-disclose">
+        <summary>Tùy chọn nâng cao (Online)</summary>
+        <div class="disclose-body">
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="ctrl-text" id="viUrl" type="text" placeholder="Custom VI TTS endpoint URL (tùy chọn)">
+            <button class="btn-text" id="saveViUrl" type="button">Lưu</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="ctrl-text" id="whisperUrl" type="text" placeholder="Cloud Whisper URL (vd: https://api.groq.com/openai/v1/audio/transcriptions)">
+            <button class="btn-text" id="checkWhisper" type="button">Lưu &amp; kiểm tra</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input class="ctrl-text" id="whisperKey" type="password" placeholder="API Key Whisper Cloud (lưu cục bộ trên trình duyệt)">
+            <input class="ctrl-text" id="whisperModel" type="text" value="whisper-large-v3-turbo" style="max-width:165px" placeholder="Model">
+          </div>
+          <div style="font-size:12px;color:var(--mut);line-height:1.45">
+            Chế độ online mặc định dùng Web Speech API trên trình duyệt và tải TTS qua CDN. Nếu nhập endpoint + API key Whisper Cloud, bản ghi sẽ được gửi trực tiếp lên API để chấm/chép chính xác hơn mà không cần cài server local.
+          </div>
+          <button class="btn-text" id="clearAudioCache" type="button" style="align-self:flex-start;color:var(--err)">Xóa cache audio</button>
+        </div>
+      </details>
+
+      <div class="start-area">
+        <button class="btn-primary" id="go" type="button" disabled>Bắt đầu</button>
+        <div class="setup-st" id="st">Sẵn sàng.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRELOAD OVERLAY -->
+<div class="preload-box" id="preloadCard" hidden>
+  <div style="font-size:17px;font-weight:600;letter-spacing:-0.015em">Đang chuẩn bị âm thanh</div>
+  <div id="preloadMsg" style="margin-top:6px;font-size:13px;color:var(--mut)">Đang preload...</div>
+  <div class="prog-track"><div class="prog-fill" id="preloadBar"></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span id="preloadPct" style="font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums">0%</span>
+    <button class="btn-text" id="cancelLoad" type="button">Hủy</button>
+  </div>
+</div>
+
+<!-- MÀN HÌNH 2: LÀM BÀI -->
+<section class="play-screen" id="play" hidden>
+  <div class="play-top">
+    <span class="play-step" id="stageBadge">1/1</span>
+    <div class="play-prog"><div class="play-prog-fill" id="playProg"></div></div>
+    <button class="btn-quiet" id="quit" type="button">Dừng (Esc)</button>
+  </div>
+
+  <div class="play-center">
+    <div class="phase-lbl" id="modeBanner">Nghe đề</div>
+    <div class="clock-big" id="clock">0.0s</div>
+    <div class="prompt-line" id="promptText"></div>
+  </div>
+
+  <div class="wave-panel" id="waveWrap">
+    <canvas id="wave"></canvas>
+    <div class="wave-meta">
+      <span>Sóng âm micro</span>
+      <span style="display:flex;gap:12px;align-items:center">
+        <span class="warn-inline" id="silenceWarn" hidden>Im lặng quá 3s</span>
+        <span class="warn-inline" id="srErr" hidden></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="tr-panel">
+    <div class="tr-lbl" id="liveLbl">Transcript tạm</div>
+    <div class="tr-live" id="liveTr" style="color:var(--mut)">Chờ lượt nói...</div>
+  </div>
+
+  <div class="play-foot">
+    <button class="btn-primary" id="done" type="button" disabled>Dịch xong (Space)</button>
+  </div>
+</section>
+
+<!-- MÀN HÌNH 3: KẾT QUẢ -->
+<section class="res-screen" id="resScreen" hidden>
+  <div class="res-hd">
+    <h2>Kết quả buổi luyện</h2>
+    <button class="btn-quiet" id="backSetup" type="button">Về Setup</button>
+  </div>
+  <div class="summary-strip" id="summaryStrip"></div>
+  <div id="res"></div>
+</section>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+const EN_MODELS=['af_heart','am_michael','bf_emma'];
+const VI_FREE_VOICES=['vi_VN-vais1000-medium','vi_VN-25hours_single-low'];
+const CACHE_NAME='luyen-phien-dich-audio-v1';
+
+let items=[],units=[],kok=null,vits=null,vitsP=null,stop=false,isManualParse=false;
+let kokDevice='wasm';
+const memAudio=new Map();
+const promiseAudio=new Map();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let haltAudio=null,finishSpeak=null,parseTimer=0,busy=false;
+let micStream=null;
+let waveRaf=0;
+let sessionRecords=[];
+let bgGenId=0;
+const downloadedVoices=new Set();
+
+const st=t=>{$('st').textContent=t};
+const logTime=(label,t0)=>{
+  const ms=(performance.now()-t0).toFixed(1);
+  console.log(`[Timing] ${label}: ${ms} ms`);
+  return ms;
+};
+
+/* Tabs: Văn bản / Chunk */
+function setEditorTab(which){
+  const isText=which==='text';
+  $('tabText').classList.toggle('active',isText);
+  $('tabChunk').classList.toggle('active',!isText);
+  $('paneText').hidden=!isText;
+  $('paneChunk').hidden=isText;
+}
+$('tabText').onclick=()=>setEditorTab('text');
+$('tabChunk').onclick=()=>setEditorTab('chunk');
+
+/* Mode Segmented Control */
+$('modeSeg').querySelectorAll('button').forEach(btn=>{
+  btn.onclick=()=>{
+    $('modeSeg').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    $('mode').value=btn.dataset.mode;
+  };
+});
+
+/* Theme */
+const savedTheme=localStorage.getItem('interp_theme')||'light';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('interp_theme',t);
+  $('themeBtn').textContent=t==='dark'?'Sáng':'Tối';
+}
+applyTheme(savedTheme);
+$('themeBtn').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+function showBanner(msg,isInfo=false){
+  if(!msg){$('warn').hidden=true;return;}
+  $('warnTxt').textContent=msg;
+  $('warnBox').className=isInfo?'banner-inner info':'banner-inner';
+  $('warn').hidden=false;
+}
+$('hideWarn').onclick=()=>{$('warn').hidden=true;};
+
+function setTtsStatus({enState,viState,ready,device}){
+  if(device)kokDevice=device;
+  const dot=$('ttsDot');
+  const txt=$('ttsChipTxt');
+  if(ready){
+    dot.className='dot ok';
+    txt.textContent=`TTS (${kokDevice})`;
+  }else if(enState||viState){
+    dot.className='dot';
+    txt.textContent='TTS '+(enState||'đang tải');
+  }
+}
+
+$('spd').oninput=e=>{
+  const v=+e.target.value;
+  $('spdv').textContent=v.toFixed(2)+'x';
+  const pct=((v-0.7)/(1.3-0.7))*100;
+  e.target.style.setProperty('--pct',pct+'%');
+};
+$('viUrl').value=localStorage.getItem('interp_vi_url')||'';
+$('whisperUrl').value=localStorage.getItem('interp_whisper_url')||'';
+$('whisperKey').value=localStorage.getItem('interp_whisper_key')||'';
+$('whisperModel').value=localStorage.getItem('interp_whisper_model')||'whisper-large-v3-turbo';
+
+function saveOnlineSttConfig(){
+  localStorage.setItem('interp_vi_url',$('viUrl').value.trim());
+  localStorage.setItem('interp_whisper_url',$('whisperUrl').value.trim());
+  localStorage.setItem('interp_whisper_key',$('whisperKey').value.trim());
+  localStorage.setItem('interp_whisper_model',($('whisperModel').value.trim()||'whisper-large-v3-turbo'));
+}
+
+$('saveViUrl').onclick=()=>{
+  saveOnlineSttConfig();
+  st('Đã lưu cấu hình online.');
+  if(items.length)startBackgroundQueue(buildChunks());
+};
+
+$('whisperKey').addEventListener('change',saveOnlineSttConfig);
+$('whisperModel').addEventListener('change',saveOnlineSttConfig);
+
+async function checkWhisperHealth(){
+  saveOnlineSttConfig();
+  const url=$('whisperUrl').value.trim();
+  const key=$('whisperKey').value.trim();
+  if(url && key){
+    $('whDot').className='dot ok';
+    $('whChipTxt').textContent='Whisper Cloud';
+    st('Đã cấu hình Whisper Cloud.');
+    return true;
+  }
+  if(SR){
+    $('whDot').className='dot ok';
+    $('whChipTxt').textContent='Web Speech';
+    return true;
+  }
+  $('whDot').className='dot';
+  $('whChipTxt').textContent='Chỉ ghi âm';
+  return false;
+}
+$('checkWhisper').onclick=checkWhisperHealth;
+
+$('clearAudioCache').onclick=async()=>{
+  bgGenId++;
+  promiseAudio.clear();
+  segPromiseMap.clear();
+  memAudio.forEach(a=>URL.revokeObjectURL(a.url));
+  memAudio.clear();
+  if('caches' in window){
+    try{await caches.delete(CACHE_NAME);}catch(_){}
+  }
+  st('Đã xóa cache audio.');
+  if(items.length)startBackgroundQueue(buildChunks());
+};
+
+$('copyTpl').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('tplBox').textContent.trim());
+    $('copyTpl').textContent='Đã copy';
+    setTimeout(()=>$('copyTpl').textContent='Copy template',1300);
+  }catch(_){
+    st('Không copy tự động được.');
+  }
+};
+
+$('sampleBtn').onclick=()=>{
+  isManualParse=false;
+  $('src').value=[
+    'A: Nhiều sinh viên hiện nay ra trường có bằng cấp tốt nhưng vẫn thiếu kỹ năng thực hành, khiến doanh nghiệp mất thêm thời gian đào tạo lại.',
+    'B: Universities need to embed experiential learning directly into the curriculum so students graduate with practical judgment rather than pure theory.',
+    'A: Một vấn đề khác là cơ hội học bổng và trao đổi quốc tế chưa thực sự đồng đều giữa các khu vực.',
+    'B: Expanding structured language preparation alongside need-based stipends helps level the playing field for students outside major cities.'
+  ].join('\n');
+  parse(false);
+};
+
+$('clearBtn').onclick=()=>{
+  isManualParse=false;
+  bgGenId++;
+  clearTimeout(parseTimer);
+  $('src').value='';
+  items=[];
+  units=[];
+  $('tabChunk').textContent='Chunk (0)';
+  $('preview').innerHTML='<div class="empty-hint">Chưa có nội dung đề.</div>';
+  $('go').disabled=true;
+  setEditorTab('text');
+  st('Đã xóa nội dung đề.');
+};
+
+/* ---------- Browser Audio Cache + In-Flight Promise Deduplication ---------- */
+async function cacheGetBlob(key){
+  if('caches' in window){
+    try{
+      const c=await caches.open(CACHE_NAME);
+      const r=await c.match('/audio/'+encodeURIComponent(key));
+      if(r)return await r.blob();
+    }catch(_){}
+  }
+  return null;
+}
+async function cachePutBlob(key,blob){
+  if('caches' in window){
+    try{
+      const c=await caches.open(CACHE_NAME);
+      const r=new Response(blob,{headers:{'Content-Type':blob.type||'audio/wav'}});
+      await c.put('/audio/'+encodeURIComponent(key),r);
+    }catch(_){}
+  }
+}
+async function blobToAudioEntry(blob){
+  const url=URL.createObjectURL(blob);
+  const el=new Audio(url);
+  await new Promise(r=>{el.onloadedmetadata=r;el.onerror=r});
+  return {url,dur:el.duration||0,blob};
+}
+
+function getOrCreateAudio(key,generatorFn){
+  if(memAudio.has(key))return Promise.resolve(memAudio.get(key));
+  if(promiseAudio.has(key))return promiseAudio.get(key);
+
+  const p=(async()=>{
+    const t0=performance.now();
+    const cachedBlob=await cacheGetBlob(key);
+    if(cachedBlob){
+      const entry=await blobToAudioEntry(cachedBlob);
+      memAudio.set(key,entry);
+      logTime(`cache hit [${key.slice(0,36)}]`,t0);
+      return entry;
+    }
+    const blob=await generatorFn();
+    await cachePutBlob(key,blob);
+    const entry=await blobToAudioEntry(blob);
+    memAudio.set(key,entry);
+    logTime(`synth + cache [${key.slice(0,36)}]`,t0);
+    return entry;
+  })().finally(()=>{
+    promiseAudio.delete(key);
+  });
+
+  promiseAudio.set(key,p);
+  return p;
+}
+
+/* ---------- Text Normalization ---------- */
+const D=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+function vn(n){
+  n=+n;if(!Number.isFinite(n))return '';if(n<0)return 'âm '+vn(-n);if(n<10)return D[n];
+  if(n<100){const t=n/10|0,u=n%10;let s=t===1?'mười':D[t]+' mươi';if(u===1)s+=t===1?' một':' mốt';else if(u===5)s+=' lăm';else if(u)s+=' '+D[u];return s}
+  if(n<1000){const h=n/100|0,r=n%100;let s=D[h]+' trăm';return r===0?s:r<10?s+' lẻ '+vn(r):s+' '+vn(r)}
+  for(const[u,w]of[[1e9,'tỷ'],[1e6,'triệu'],[1e3,'nghìn']])if(n>=u){const r=n%u;return vn(n/u|0)+' '+w+(r?' '+(r<u/10?'không trăm ':'')+vn(r):'')}
+  return String(n);
+}
+function normVi(s){
+  s=s.replace(/\d{1,3}(?:\.\d{3})+/g,m=>m.replace(/\./g,''));
+  s=s.replace(/(\d+),(\d+)/g,(_,a,b)=>vn(a)+' phẩy '+[...b].filter(c=>/\d/.test(c)).map(c=>D[c]).join(' '));
+  s=s.replace(/(\d+)\.(\d+)/g,'$1 chấm $2');
+  s=s.replace(/%/g,' phần trăm').replace(/\bUSD\b|\$/g,' đô la ').replace(/km\/h/g,' ki lô mét trên giờ');
+  return s.replace(/\d+/g,m=>vn(m)).replace(/\s+/g,' ').trim();
+}
+function normEn(s){
+  return s.replace(/%/g,' percent').replace(/&/g,' and ')
+    .replace(/\bMr\./g,'Mister').replace(/\bMrs\./g,'Missus').replace(/\bDr\./g,'Doctor')
+    .replace(/km\/h/g,' kilometers per hour')
+    .replace(/\$(\d[\d.,]*)\s?bn/gi,'$1 billion dollars')
+    .replace(/\$(\d[\d.,]*)\s?m\b/gi,'$1 million dollars');
+}
+
+/* ---------- Parse & Chunk Preview ---------- */
+function parse(manual=true){
+  const t0=performance.now();
+  const lines=$('src').value.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const lab=lines.some(l=>/^[\p{L}][\p{L}\d .]{0,14}\s*[:：]/u.test(l)&&l.length>3);
+  const speakers=[];items=[];let last='en';
+  lines.forEach((l,li)=>{
+    let spk=0,m=l.match(/^([\p{L}][\p{L}\d .]{0,14})\s*[:：]\s*(.*)$/u);
+    if(m&&lab){let i=speakers.indexOf(m[1].trim());if(i<0){speakers.push(m[1].trim());i=speakers.length-1}spk=i;l=m[2]}
+    else if(/^[-–—•]\s*/.test(l)){spk=li%2;l=l.replace(/^[-–—•]\s*/,'')}
+    else if(lines.length>1&&!lab&&lines.every(x=>/^[-–—•]/.test(x)))spk=li%2;
+    const safe=l.replace(/\b(Mr|Mrs|Ms|Dr|Prof|St)\./gi,'$1\u2060');
+    safe.split(/(?<=[.!?…。])\s+/).filter(Boolean).forEach(s=>{
+      s=s.replace(/\u2060/g,'.');
+      const w=s.split(/\s+/).length;
+      let lang=VI.test(s)?'vi':'en';
+      if(w<=2&&!VI.test(s))lang=last;
+      last=lang;
+      items.push({t:s,lang,spk:Math.min(spk,2),turn:li});
+    });
+  });
+  logTime('parse text',t0);
+  render(manual);
+}
+
+function buildChunks(){
+  const n=Math.max(1,Math.min(6,+$('n').value||1));
+  let chunks=[],cur=null;
+  for(const x of items){
+    if(!cur||cur.lang!==x.lang||cur.spk!==x.spk||cur.turn!==x.turn||cur.k>=n){
+      cur={lang:x.lang,spk:x.spk,turn:x.turn,k:0,t:''};
+      chunks.push(cur);
+    }
+    cur.t+=(cur.t?' ':'')+x.t;cur.k++;
+  }
+  return chunks;
+}
+
+function render(manual=false){
+  const chs=buildChunks();
+  $('tabChunk').textContent=`Chunk (${chs.length})`;
+  $('preview').innerHTML=chs.map((c,i)=>{
+    const dir=c.lang==='en'?'EN → VI':'VI → EN';
+    return `<div class="chunk-row">
+      <span class="chunk-idx">${i+1}</span>
+      <span class="chunk-txt" title="${esc(c.t)}">${esc(c.t)}</span>
+      <button class="chunk-dir" type="button" data-ci="${i}" title="Bấm để đổi chiều dịch">${dir}</button>
+    </div>`;
+  }).join('') || '<div class="empty-hint">Chưa có câu hợp lệ.</div>';
+
+  $('preview').querySelectorAll('button.chunk-dir').forEach(b=>b.onclick=()=>{
+    const ci=+b.dataset.ci;
+    const n=Math.max(1,Math.min(6,+$('n').value||1));
+    const groups=[];
+    let cur=null;
+    items.forEach((x,idx)=>{
+      if(!cur||cur.lang!==x.lang||cur.spk!==x.spk||cur.turn!==x.turn||cur.k>=n){
+        cur={lang:x.lang,spk:x.spk,turn:x.turn,k:0,indices:[]};
+        groups.push(cur);
+      }
+      cur.k++;
+      cur.indices.push(idx);
+    });
+    if(groups[ci]){
+      groups[ci].indices.forEach(idx=>{
+        items[idx].lang=items[idx].lang==='vi'?'en':'vi';
+      });
+      render(isManualParse);
+    }
+  });
+
+  if(!items.length){
+    $('go').disabled=true;
+    st('Chưa có đề hợp lệ.');
+    return;
+  }
+  st((manual?'Đã phân tích ':'Đã cập nhật ')+chs.length+' chunk - đang tạo audio nền...');
+  startBackgroundQueue(chs);
+}
+
+$('src').addEventListener('input',()=>{
+  isManualParse=false;
+  bgGenId++;
+  $('go').disabled=true;
+  clearTimeout(parseTimer);
+  parseTimer=setTimeout(()=>{
+    if($('src').value.trim())parse(false);
+    else{
+      items=[];
+      $('tabChunk').textContent='Chunk (0)';
+      $('preview').innerHTML='<div class="empty-hint">Chưa có nội dung đề.</div>';
+      $('go').disabled=true;
+      st('');
+    }
+  },300);
+});
+$('n').addEventListener('input',()=>{
+  bgGenId++;
+  $('go').disabled=true;
+  if(items.length)render(isManualParse);
+});
+$('enModel').addEventListener('change',()=>{
+  bgGenId++;
+  if(items.length)startBackgroundQueue(buildChunks());
+});
+$('viSource').addEventListener('change',()=>{
+  bgGenId++;
+  if(items.length)startBackgroundQueue(buildChunks());
+});
+
+function buildPlan(){
+  const mode=$('mode').value;
+  const chunks=buildChunks();
+  if(mode==='full')return [{kind:'full',label:'Full',chunks,full:true}];
+  if(mode==='simul')return [{kind:'simul',label:'Simultaneous',chunks,full:true,simul:true}];
+  if(mode==='chunk')return chunks.map((c,i)=>({kind:'chunk',label:`Chunk ${i+1}/${chunks.length}`,chunks:[c],full:false}));
+  const plan=[{kind:'full_listen',label:'Nghe Full 1 lần',chunks,full:true,listenOnly:true}];
+  chunks.forEach((c,i)=>{
+    plan.push({kind:'chunk',label:`Chunk ${i+1}/${chunks.length}`,chunks:[c],full:false,listenOnly:false});
+  });
+  return plan;
+}
+
+/* ---------- Kokoro EN in Web Worker + VI TTS ---------- */
+function wav(f32,sr){
+  let peak=0;
+  for(let i=0;i<f32.length;i++){
+    const a=Math.abs(f32[i]);
+    if(a>peak)peak=a;
+  }
+  const gain=peak>0.98?0.98/peak:1.0;
+
+  const b=new ArrayBuffer(44+f32.length*2),v=new DataView(b);
+  const w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+f32.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,f32.length*2,true);
+  for(let i=0;i<f32.length;i++){
+    const s=Math.max(-1,Math.min(1,f32[i]*gain));
+    v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);
+  }
+  return new Blob([b],{type:'audio/wav'});
+}
+
+let worker=null,workerReadyP=null,workerReqSeq=0;
+const workerPending=new Map();
+
+function ensureKokoroWorker(onStatus){
+  if(kok && worker)return Promise.resolve({device:kokDevice});
+  if(workerReadyP)return workerReadyP;
+
+  const tLoad=performance.now();
+  setTtsStatus({enState:'đang tải',ready:false,device:kokDevice});
+  if(onStatus)onStatus('Đang khởi tạo Kokoro EN...');
+
+  const workerCode=`
+    let tts = null;
+    let activeDevice = 'wasm';
+    self.onmessage = async (ev) => {
+      const { id, type, text, voice } = ev.data;
+      try {
+        if (type === 'init') {
+          if (!tts) {
+            const { KokoroTTS } = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm');
+            const load = (dev) => KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+              dtype: dev === 'webgpu' ? 'fp32' : 'q8',
+              device: dev
+            });
+            let dev = 'wasm';
+            try {
+              if (navigator.gpu && await navigator.gpu.requestAdapter()) dev = 'webgpu';
+            } catch (_) {}
+            try {
+              tts = await load(dev);
+              activeDevice = dev;
+            } catch (e) {
+              if (dev === 'wasm') throw e;
+              dev = 'wasm';
+              tts = await load(dev);
+              activeDevice = dev;
+            }
+          }
+          self.postMessage({ id, ok: true, device: activeDevice });
+          return;
+        }
+        if (type === 'synth') {
+          if (!tts) throw new Error('Kokoro worker not initialized');
+          const out = await tts.generate(text, { voice, speed: 1.0 });
+          const f32 = out.audio instanceof Float32Array ? out.audio : new Float32Array(out.audio);
+          self.postMessage({ id, ok: true, audio: f32.buffer, sr: out.sampling_rate }, [f32.buffer]);
+        }
+      } catch (err) {
+        self.postMessage({ id, ok: false, error: err && err.message ? err.message : String(err) });
+      }
+    };
+  `;
+  const blob=new Blob([workerCode],{type:'application/javascript'});
+  const url=URL.createObjectURL(blob);
+  worker=new Worker(url,{type:'module'});
+  URL.revokeObjectURL(url);
+
+  worker.onmessage=ev=>{
+    const {id,ok,error,device,audio,sr}=ev.data;
+    const p=workerPending.get(id);
+    if(!p)return;
+    workerPending.delete(id);
+    if(ok)p.resolve({device,audio,sr});
+    else p.reject(new Error(error||'Worker error'));
+  };
+  worker.onerror=err=>{
+    console.error('[KokoroWorker] error:',err);
+    for(const [,p] of workerPending)p.reject(new Error(err.message||'Worker crashed'));
+    workerPending.clear();
+  };
+
+  const initId=++workerReqSeq;
+  workerReadyP=new Promise((resolve,reject)=>{
+    workerPending.set(initId,{resolve,reject});
+    worker.postMessage({id:initId,type:'init'});
+  }).then(({device})=>{
+    kok=true;
+    kokDevice=device||'wasm';
+    logTime(`load Kokoro model (${kokDevice})`,tLoad);
+    setTtsStatus({enState:'sẵn sàng',ready:true,device:kokDevice});
+    return {device:kokDevice};
+  }).catch(e=>{
+    workerReadyP=null;
+    setTtsStatus({enState:'lỗi',ready:false,device:kokDevice});
+    throw e;
+  });
+
+  return workerReadyP;
+}
+
+function synthEnInWorker(normText, voice){
+  return new Promise((resolve,reject)=>{
+    const id=++workerReqSeq;
+    workerPending.set(id,{resolve,reject});
+    worker.postMessage({id,type:'synth',text:normText,voice});
+  });
+}
+
+const voiceP=new Map();
+
+function ensureVitsLoaded(){
+  if(vitsP)return vitsP;
+  const t0=performance.now();
+  vitsP=import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
+    .then(m=>{vits=m;logTime('load vits-web module',t0);return m;})
+    .catch(()=>{vitsP=null;return null;});
+  return vitsP;
+}
+
+function downloadVoice(id,onStatus){
+  if(!voiceP.has(id)){
+    const t0=performance.now();
+    voiceP.set(id,vits.download(id,p=>{
+      if(p&&p.total&&onStatus){
+        onStatus('Đang tải giọng VI: '+Math.round(p.loaded/p.total*100)+'%');
+      }
+    }).then(()=>{
+      downloadedVoices.add(id);
+      logTime(`download VI voice ${id}`,t0);
+    }).catch(e=>{voiceP.delete(id);throw e;}));
+  }
+  return voiceP.get(id);
+}
+
+async function requestMicPermissionOnOpen(){
+  try{
+    const t0=performance.now();
+    await ensureMicStream();
+    logTime('requestMicPermissionOnOpen',t0);
+  }catch(e){
+    console.warn('[Mic on open] denied/error:',e);
+    showBanner('Chưa cấp quyền micro: '+e.message);
+  }
+}
+
+async function autoInitTtsOnOpen(){
+  checkWhisperHealth();
+  await requestMicPermissionOnOpen();
+  const src=$('viSource').value;
+  const vi=(async()=>{
+    if(!await ensureVitsLoaded())return;
+    await downloadVoice(src==='piper_25h'?VI_FREE_VOICES[1]:VI_FREE_VOICES[0]);
+  })().catch(()=>{});
+  const en=ensureKokoroWorker().catch(()=>null);
+  await Promise.all([en,vi]);
+  setTtsStatus({ready:!!kok,device:kokDevice});
+}
+
+function synthEn(text,spk,onStatus){
+  const selected=$('enModel').value;
+  const voice=EN_MODELS.includes(selected)?selected:EN_MODELS[spk%EN_MODELS.length];
+  const key=`en|${voice}|1.00|${text}`;
+  return getOrCreateAudio(key,async()=>{
+    const t0=performance.now();
+    await ensureKokoroWorker(onStatus);
+    const {audio,sr}=await synthEnInWorker(normEn(text),voice);
+    const blob=wav(new Float32Array(audio),sr);
+    logTime(`gen EN [${voice}] "${text.slice(0,28)}..."`,t0);
+    return blob;
+  });
+}
+
+$('testEn').onclick=async()=>{
+  $('testEn').disabled=true;
+  try{
+    st('Đang đọc thử tiếng Anh...');
+    const a=await synthEn('Hello, this is a consecutive interpreting voice check.',0,st);
+    await playUrl(a.url,+$('spd').value);
+    st('Đã đọc thử tiếng Anh.');
+  }catch(e){
+    showBanner('Lỗi test giọng EN: '+e.message);
+  }finally{
+    $('testEn').disabled=false;
+  }
+};
+
+async function synthPiperViBlob(text,voiceId,onStatus){
+  const mod=await ensureVitsLoaded(onStatus);
+  if(!mod)throw new Error('VITS unavailable');
+  await downloadVoice(voiceId,onStatus);
+  const t0=performance.now();
+  const blob=await mod.predict({text:normVi(text),voiceId});
+  logTime(`gen Piper VI [${voiceId}] "${text.slice(0,28)}..."`,t0);
+  return blob;
+}
+
+async function synthCustomViBlob(text,baseUrl){
+  const sep=baseUrl.includes('?')?'&':'?';
+  const resp=await fetch(`${baseUrl}${sep}text=${encodeURIComponent(normVi(text))}&lang=vi`,{signal:AbortSignal.timeout(20000)});
+  if(!resp.ok)throw new Error('HTTP '+resp.status);
+  const blob=await resp.blob();
+  if(!blob.type.startsWith('audio/'))throw new Error('URL không trả về audio');
+  return blob;
+}
+
+const getVoicesAsync=()=>new Promise(r=>{
+  if(!('speechSynthesis' in window))return r([]);
+  const v=speechSynthesis.getVoices();
+  if(v.length)return r(v);
+  const done=()=>r(speechSynthesis.getVoices());
+  speechSynthesis.addEventListener('voiceschanged',done,{once:true});
+  setTimeout(done,1000);
+});
+
+async function prepareViAudio(text,onStatus){
+  const srcMode=$('viSource').value;
+  const customUrl=$('viUrl').value.trim();
+  if(srcMode==='none')return {spoken:false,dur:0,note:'chỉ hiện chữ',mode:'text'};
+
+  if(customUrl){
+    try{
+      const key=`vi-url|${customUrl}|${text}`;
+      const a=await getOrCreateAudio(key,()=>synthCustomViBlob(text,customUrl));
+      return {spoken:true,url:a.url,dur:a.dur||0,note:'Custom VI',mode:'audio'};
+    }catch(_){}
+  }
+
+  const piperOrder=srcMode==='piper_vais'?['vi_VN-vais1000-medium']
+    :srcMode==='piper_25h'?['vi_VN-25hours_single-low']
+    :srcMode==='auto_free'?VI_FREE_VOICES:[];
+
+  for(const vid of piperOrder){
+    try{
+      const key=`vi-piper|${vid}|${text}`;
+      const a=await getOrCreateAudio(key,()=>synthPiperViBlob(text,vid,onStatus));
+      return {spoken:true,url:a.url,dur:a.dur||0,note:vid,mode:'audio'};
+    }catch(_){}
+  }
+
+  if(srcMode==='auto_free'||srcMode==='webspeech_vi'){
+    const hasWs=('speechSynthesis' in window) && (await getVoicesAsync()).some(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+    if(hasWs)return {spoken:true,text,dur:0,note:'Web Speech VI',mode:'webspeech'};
+  }
+
+  return {spoken:false,dur:0,note:'hiện chữ trên màn hình',mode:'text'};
+}
+
+function speakWebSpeechVi(text){
+  return new Promise(resolve=>{
+    if(!('speechSynthesis' in window)){resolve({ok:false});return}
+    speechSynthesis.cancel();
+    const voices=speechSynthesis.getVoices()||[];
+    const viVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+    if(!viVoice){resolve({ok:false});return}
+    const u=new SpeechSynthesisUtterance(text);
+    u.voice=viVoice;
+    u.lang=viVoice.lang||'vi-VN';
+    u.rate=+$('spd').value;
+    const t0=performance.now();
+    u.onend=()=>resolve({ok:true,dur:(performance.now()-t0)/1000});
+    u.onerror=()=>resolve({ok:false});
+    speechSynthesis.speak(u);
+  });
+}
+
+$('testVi').onclick=async()=>{
+  $('testVi').disabled=true;
+  try{
+    st('Đang đọc thử tiếng Việt...');
+    const p=await prepareViAudio('Xin chào, đây là bài kiểm tra giọng đọc tiếng Việt cho phiên dịch nối tiếp.',st);
+    if(p.mode==='audio'){
+      await playUrl(p.url,+$('spd').value);
+      st('Đã đọc thử tiếng Việt.');
+    }else if(p.mode==='webspeech'){
+      await speakWebSpeechVi(p.text);
+      st('Đã đọc thử tiếng Việt.');
+    }else{
+      st('Chưa có âm thanh VI, đề sẽ hiện chữ khi luyện.');
+    }
+  }finally{
+    $('testVi').disabled=false;
+  }
+};
+
+const playUrl=(u,rate=1)=>new Promise(r=>{
+  const a=new Audio(u);
+  a.playbackRate=rate;a.preservesPitch=true;if("mozPreservesPitch" in a)a.mozPreservesPitch=true;if("webkitPreservesPitch" in a)a.webkitPreservesPitch=true;
+  const end=()=>{a.pause();if(haltAudio===end)haltAudio=null;r();};
+  haltAudio=end;
+  a.onended=a.onerror=end;
+  a.play().catch(end);
+});
+
+/* ---------- Background Queue & Segment Readiness ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const segPromiseMap=new Map();
+
+function getSegmentPromise(c, onStatus){
+  const key=`${c.lang}|${c.spk}|${c.t}`;
+  if(segPromiseMap.has(key))return segPromiseMap.get(key);
+
+  const p=(async()=>{
+    try{
+      if(c.lang==='en'){
+        const a=await synthEn(c.t,c.spk,onStatus);
+        return {mode:'audio',url:a.url,dur:a.dur||0};
+      }
+      return await prepareViAudio(c.t,onStatus);
+    }catch(_){
+      return {mode:'text'};
+    }
+  })();
+
+  segPromiseMap.set(key,p);
+  return p;
+}
+
+async function startBackgroundQueue(chunks){
+  const myGen=++bgGenId;
+  const tQueue=performance.now();
+  const tasks=[];
+  const seen=new Set();
+  for(const c of chunks){
+    const k=`${c.lang}|${c.spk}|${c.t}`;
+    if(!seen.has(k)){seen.add(k);tasks.push(c);}
+  }
+
+  const unlockThreshold=Math.min(2,tasks.length);
+  if(unlockThreshold===0){
+    $('go').disabled=false;
+    return;
+  }
+
+  let doneCount=0;
+  for(let i=0;i<tasks.length;i++){
+    if(myGen!==bgGenId)return;
+    const c=tasks[i];
+    await getSegmentPromise(c, msg=>{
+      if(myGen===bgGenId)st(msg);
+    });
+    if(myGen!==bgGenId)return;
+    doneCount++;
+    if(doneCount>=unlockThreshold){
+      $('go').disabled=false;
+    }
+    st(`Đã tạo ${doneCount}/${tasks.length} đoạn audio nền...`);
+  }
+  if(myGen===bgGenId){
+    logTime(`background queue complete (${tasks.length} segs)`,tQueue);
+    st(`Sẵn sàng (${tasks.length}/${tasks.length} đoạn).`);
+  }
+}
+
+async function preloadRemainingUnits(planUnits){
+  const tasks=[];
+  const seen=new Set();
+  for(const u of planUnits){
+    for(const c of u.chunks){
+      const k=`${c.lang}|${c.spk}|${c.t}`;
+      if(!seen.has(k)){seen.add(k);tasks.push(c);}
+    }
+  }
+  const preloaded=new Map();
+  if(!tasks.length)return preloaded;
+
+  const states=await Promise.all(tasks.map(c=>{
+    const p=segPromiseMap.get(`${c.lang}|${c.spk}|${c.t}`);
+    if(!p)return Promise.resolve('missing');
+    return Promise.race([p.then(()=>'ready'),Promise.resolve('pending')]);
+  }));
+  const needsWait=states.some(s=>s!=='ready');
+
+  if(needsWait){
+    $('preloadCard').hidden=false;
+    $('preloadBar').style.width='0%';
+    $('preloadPct').textContent='0%';
+  }
+
+  for(let i=0;i<tasks.length;i++){
+    if(stop)break;
+    const c=tasks[i];
+    const key=`${c.lang}|${c.spk}|${c.t}`;
+    if(needsWait){
+      const pct=Math.round((i/tasks.length)*100);
+      $('preloadBar').style.width=pct+'%';
+      $('preloadPct').textContent=pct+'%';
+      $('preloadMsg').textContent=`Đang chờ đoạn ${i+1}/${tasks.length} (${c.lang.toUpperCase()})...`;
+    }
+    const res=await getSegmentPromise(c,m=>{
+      if(needsWait)$('preloadMsg').textContent=m;
+    });
+    preloaded.set(key,res);
+  }
+
+  if(needsWait){
+    $('preloadBar').style.width='100%';
+    $('preloadPct').textContent='100%';
+    $('preloadMsg').textContent='Hoàn tất.';
+    await sleep(140);
+    $('preloadCard').hidden=true;
+  }
+  return preloaded;
+}
+
+/* ---------- Single SpeechRecognition Instance ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MAX_SR_RESTARTS=2;
+
+const srState={
+  recog:null,
+  active:false,
+  running:false,
+  lang:'en-US',
+  onUpdate:null,
+  finalTr:'',
+  localFinal:'',
+  localInterim:'',
+  restarts:0,
+  fatalError:null,
+  endedPromise:null,
+  resolveEnded:null
+};
+
+function showSrError(msg){
+  if(!msg){
+    $('srErr').hidden=true;
+    $('srErr').textContent='';
+    return;
+  }
+  console.warn('[SpeechRecognition]', msg);
+  $('srErr').textContent='SR: '+msg;
+  $('srErr').hidden=false;
+}
+
+function getSharedSR(){
+  if(!SR)return null;
+  if(srState.recog)return srState.recog;
+
+  const r=new SR();
+  r.continuous=true;
+  r.interimResults=true;
+  r.maxAlternatives=1;
+
+  r.onresult=e=>{
+    if(!srState.onUpdate)return;
+    let f='',it='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const tr=e.results[i][0].transcript;
+      if(e.results[i].isFinal)f+=tr+' ';
+      else it+=tr;
+    }
+    if(f.trim())srState.localFinal=(srState.localFinal+' '+f.trim()).trim();
+    srState.localInterim=it.trim();
+    const combined=[srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
+    srState.onUpdate(combined);
+  };
+
+  r.onend=()=>{
+    srState.finalTr=[srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
+    srState.localFinal='';
+    srState.localInterim='';
+    srState.running=false;
+
+    if(srState.resolveEnded){
+      const res=srState.resolveEnded;
+      srState.resolveEnded=null;
+      srState.endedPromise=null;
+      res();
+    }
+
+    if(srState.active && !srState.fatalError && srState.restarts < MAX_SR_RESTARTS){
+      srState.restarts++;
+      setTimeout(()=>{
+        if(srState.active && !srState.running && !srState.fatalError){
+          try{
+            r.lang=srState.lang;
+            r.start();
+            srState.running=true;
+          }catch(err){
+            console.error('[SpeechRecognition] restart failed:', err);
+            showSrError('restart lỗi: '+(err.name||'')+' '+(err.message||err));
+            srState.active=false;
+          }
+        }
+      },180);
+    }
+  };
+
+  r.onerror=ev=>{
+    const code=ev.error||'unknown';
+    console.warn('[SpeechRecognition] onerror:', code, ev);
+    if(code==='aborted' && !srState.active)return;
+    if(code==='no-speech'){
+      showSrError('no-speech');
+      return;
+    }
+    srState.fatalError=code;
+    srState.active=false;
+    showSrError('lỗi '+code+' (vẫn ghi âm)');
+  };
+
+  srState.recog=r;
+  return r;
+}
+
+async function stopSharedSR(){
+  srState.active=false;
+  if(srState.running && srState.recog){
+    if(!srState.endedPromise){
+      srState.endedPromise=new Promise(r=>{
+        srState.resolveEnded=r;
+        setTimeout(()=>{
+          if(srState.resolveEnded){
+            const fn=srState.resolveEnded;
+            srState.resolveEnded=null;
+            srState.endedPromise=null;
+            srState.running=false;
+            fn();
+          }
+        },1200);
+      });
+    }
+    try{
+      srState.recog.stop();
+    }catch(err){
+      console.error('[SpeechRecognition] stop failed:', err);
+      showSrError('stop lỗi: '+(err.name||'')+' '+(err.message||err));
+    }
+    await srState.endedPromise;
+  }
+  srState.onUpdate=null;
+  return [srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
+}
+
+async function startSharedSR(langCode, onUpdate){
+  showSrError('');
+  const r=getSharedSR();
+  if(!r)return;
+  await stopSharedSR();
+
+  srState.lang=langCode;
+  srState.finalTr='';
+  srState.localFinal='';
+  srState.localInterim='';
+  srState.restarts=0;
+  srState.fatalError=null;
+  srState.onUpdate=onUpdate;
+  srState.active=true;
+
+  try{
+    r.lang=langCode;
+    r.start();
+    srState.running=true;
+  }catch(err){
+    console.error('[SpeechRecognition] start failed:', err);
+    showSrError('start(' + langCode + ') lỗi: ' + (err.name||'') + ' ' + (err.message||err));
+    srState.active=false;
+    srState.running=false;
+  }
+}
+
+/* ---------- Reuse single getUserMedia stream ---------- */
+async function ensureMicStream(){
+  const alive=micStream && micStream.getAudioTracks().some(t=>t.readyState==='live');
+  if(alive)return micStream;
+  micStream=await navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+  });
+  return micStream;
+}
+
+/* ---------- Voice Memos Style Waveform (DPI-aware, reliable) ---------- */
+function clearWaveCanvas(){
+  const canvas=$('wave');
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.getBoundingClientRect();
+  const w=Math.max(1,Math.floor((rect.width||680)*dpr));
+  const h=Math.max(1,Math.floor((rect.height||76)*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const ctx2d=canvas.getContext('2d');
+  ctx2d.clearRect(0,0,w,h);
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  ctx2d.fillStyle=isDark?'rgba(255,255,255,0.16)':'rgba(0,0,0,0.12)';
+  ctx2d.fillRect(0,Math.floor(h/2),w,Math.max(1,Math.floor(dpr)));
+}
+
+function startWaveform(analyser, buf){
+  const canvas=$('wave');
+  const ctx2d=canvas.getContext('2d');
+  $('silenceWarn').hidden=true;
+  let lastSound=performance.now();
+  const barCount=68;
+  const history=new Array(barCount).fill(0.05);
+
+  const draw=()=>{
+    waveRaf=requestAnimationFrame(draw);
+    const dpr=window.devicePixelRatio||1;
+    const rect=canvas.getBoundingClientRect();
+    const w=Math.max(1,Math.floor((rect.width||680)*dpr));
+    const h=Math.max(1,Math.floor((rect.height||76)*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+
+    analyser.getByteTimeDomainData(buf);
+    let sumSq=0;
+    let peak=0;
+    for(let i=0;i<buf.length;i++){
+      const v=(buf[i]-128)/128;
+      sumSq+=v*v;
+      const a=Math.abs(v);
+      if(a>peak)peak=a;
+    }
+    const rms=Math.sqrt(sumSq/buf.length);
+    if(peak>0.03)lastSound=performance.now();
+    $('silenceWarn').hidden=(performance.now()-lastSound)<3000;
+
+    const level=Math.min(1,rms*4.5);
+    history.shift();
+    history.push(Math.max(0.05,level));
+
+    ctx2d.clearRect(0,0,w,h);
+    const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+    const gap=w/barCount;
+    const barW=Math.max(2*dpr,gap*0.44);
+    ctx2d.fillStyle=isDark?'#FF453A':'#FF3B30';
+
+    for(let i=0;i<barCount;i++){
+      const barH=Math.max(3*dpr,history[i]*(h-10*dpr));
+      const x=i*gap+(gap-barW)/2;
+      const y=(h-barH)/2;
+      ctx2d.beginPath();
+      ctx2d.roundRect?ctx2d.roundRect(x,y,barW,barH,barW/2):ctx2d.rect(x,y,barW,barH);
+      ctx2d.fill();
+    }
+  };
+  draw();
+}
+
+function stopWaveform(){
+  if(waveRaf){cancelAnimationFrame(waveRaf);waveRaf=0;}
+  $('silenceWarn').hidden=true;
+  clearWaveCanvas();
+}
+
+/* ---------- Online Cloud Whisper Transcription (BYOK) ---------- */
+async function transcribeWithWhisper(blob, lang){
+  const endpoint=$('whisperUrl').value.trim();
+  const apiKey=$('whisperKey').value.trim();
+  const modelName=($('whisperModel').value.trim()||'whisper-large-v3-turbo');
+  if(!endpoint || !apiKey)return '';
+  const fd=new FormData();
+  const ext=(blob.type||'').includes('ogg')?'ogg':'webm';
+  fd.append('file', blob, `turn.${ext}`);
+  fd.append('model', modelName);
+  fd.append('language', lang);
+  const headers={};
+  headers['Authorization']='Bearer '+apiKey;
+  const resp=await fetch(endpoint,{
+    method:'POST',
+    headers,
+    body:fd,
+    signal:AbortSignal.timeout(45000)
+  });
+  if(!resp.ok)throw new Error('HTTP '+resp.status);
+  const data=await resp.json();
+  return (data.text||'').trim();
+}
+
+function setPlayPhase(mode, labelText, tgtLang){
+  $('modeBanner').textContent=labelText;
+  $('modeBanner').className='phase-lbl '+(mode==='speak'?'rec':mode==='wait'?'wait':'');
+  if(mode==='listen'){
+    $('liveLbl').textContent='Đang nghe đề';
+    $('liveTr').textContent='Tập trung nghe và ghi chú...';
+    $('liveTr').style.color='var(--mut)';
+  }else if(mode==='wait'){
+    $('liveLbl').textContent='Đang chờ tạo audio';
+    $('liveTr').textContent='Đoạn này đang được tạo ở nền...';
+    $('liveTr').style.color='var(--mut)';
+  }else{
+    $('liveLbl').textContent=tgtLang==='en'?'Transcript tạm (en-US)':'Transcript tạm (vi-VN)';
+    $('liveTr').textContent='Đang nghe từ micro...';
+    $('liveTr').style.color='var(--fg)';
+  }
+}
+
+function showScreen(name){
+  $('setup').hidden=name!=='setup';
+  $('play').hidden=name!=='play';
+  $('resScreen').hidden=name!=='res';
+  if(name==='play')requestAnimationFrame(clearWaveCanvas);
+}
+
+/* ---------- Session Flow ---------- */
+$('go').onclick=async()=>{
+  if(busy||!items.length)return;
+  busy=true;
+  const tClickGo=performance.now();
+  let firstAudioLogged=false;
+  let firstAudioWaitSec=null;
+  let firstAudioMode='';
+  const markFirstAudio=(modeLabel)=>{
+    if(firstAudioLogged)return;
+    firstAudioLogged=true;
+    firstAudioWaitSec=((performance.now()-tClickGo)/1000).toFixed(2);
+    firstAudioMode=modeLabel;
+    showBanner(`Chờ phát âm thanh đầu tiên (${modeLabel}): ${firstAudioWaitSec}s`,true);
+  };
+  showBanner('');
+  haltAudio?.();
+  stop=false;
+  $('res').querySelectorAll('audio').forEach(a=>URL.revokeObjectURL(a.src));
+  sessionRecords=[];
+  units=buildPlan();
+  $('res').innerHTML='';
+  showScreen('none');
+
+  let stream;
+  try{
+    stream=await ensureMicStream();
+  }catch(e){
+    showBanner('Cần cấp quyền micro để ghi âm: '+(e.message||e));
+    showScreen('setup');
+    busy=false;
+    return;
+  }
+
+  let ctx=null;
+  try{
+    const preloaded=await preloadRemainingUnits(units);
+    if(stop){
+      showScreen('setup');
+      return;
+    }
+
+    showScreen('play');
+
+    for(let uIndex=0;uIndex<units.length;uIndex++){
+      if(stop)break;
+      const u=units[uIndex];
+      const pct=Math.round(((uIndex+1)/units.length)*100);
+      $('stageBadge').textContent=`${uIndex+1}/${units.length} · ${u.label}`;
+      $('playProg').style.width=pct+'%';
+      $('promptText').textContent='';
+      showSrError('');
+      setPlayPhase('listen','Nghe đề');
+
+      if(u.simul){
+        const len=l=>u.chunks.reduce((n,c)=>n+(c.lang===l?c.t.length:0),0);
+        const tgtLang=len('en')>=len('vi')?'vi':'en';
+        setPlayPhase('speak', tgtLang==='vi'?'Simultaneous (nghe & dịch VI)':'Simultaneous (nghe & dịch EN)', tgtLang);
+
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;
+        ctx=new AudioCtx();
+        if(ctx.state==='suspended')await ctx.resume();
+        const an=ctx.createAnalyser();
+        an.fftSize=1024;
+        an.smoothingTimeConstant=0.75;
+        const srcNode=ctx.createMediaStreamSource(stream);
+        srcNode.connect(an);
+        const buf=new Uint8Array(an.fftSize);
+
+        const rec=new MediaRecorder(stream);
+        const parts=[];
+        rec.ondataavailable=e=>{if(e.data&&e.data.size>0)parts.push(e.data)};
+        rec.start();
+        startWaveform(an, buf);
+
+        let latestLive='';
+        if(SR){
+          getSharedSR();
+          const srLang=tgtLang==='en'?'en-US':'vi-VN';
+          await startSharedSR(srLang, txt=>{
+            latestLive=txt;
+            $('liveTr').textContent=txt||'Đang nghe từ micro...';
+          });
+        }
+
+        const t0=performance.now();
+        let react=null,srcDur=0,viFallback=false;
+        const speakTick=setInterval(()=>{
+          $('clock').textContent=((performance.now()-t0)/1000).toFixed(1)+'s';
+          an.getByteTimeDomainData(buf);
+          let m=0;
+          for(const b of buf)m=Math.max(m,Math.abs(b-128));
+          if(react==null&&m>12)react=(performance.now()-t0)/1000;
+        },100);
+
+        $('done').disabled=false;
+        let finishDone=false;
+        const donePromise=new Promise(r=>{finishSpeak=()=>{finishDone=true;haltAudio?.();window.speechSynthesis?.cancel();r();};});
+
+        (async()=>{
+          for(const c of u.chunks){
+            if(stop||finishDone)break;
+            const key=`${c.lang}|${c.spk}|${c.t}`;
+            let pre=preloaded.get(key);
+            if(!pre){
+              pre=await getSegmentPromise(c);
+              preloaded.set(key,pre);
+            }
+            if(stop||finishDone)break;
+            if(pre?.mode==='audio'){
+              markFirstAudio('audio '+c.lang.toUpperCase());
+              await playUrl(pre.url,+$('spd').value);
+              srcDur+=(pre.dur||0)/Math.max(0.5,+$('spd').value);
+            }else if(pre?.mode==='webspeech'){
+              markFirstAudio('webspeech VI');
+              const ws=await speakWebSpeechVi(pre.text);
+              if(ws.ok)srcDur+=ws.dur||0;
+            }else{
+              if(c.lang==='vi')viFallback=true;
+              $('promptText').textContent+=c.t+'\n';
+              await sleep(Math.max(2500,c.t.split(/\s+/).length*350));
+            }
+            await sleep(180);
+          }
+        })();
+
+        await donePromise;
+        finishSpeak=null;
+        $('done').disabled=true;
+        clearInterval(speakTick);
+        stopWaveform();
+
+        const took=(performance.now()-t0)/1000;
+        const stoppedText=await stopSharedSR();
+        await new Promise(r=>{
+          if(rec.state!=='inactive'){rec.onstop=r;rec.stop();}
+          else r();
+        });
+        await ctx.close();
+        ctx=null;
+
+        const blob=new Blob(parts,{type:rec.mimeType||'audio/webm'});
+        const wsTranscript=(stoppedText||latestLive||'').trim();
+        const recObj={
+          idx:sessionRecords.length+1,
+          label:u.label,
+          tgtLang,
+          chunks:u.chunks,
+          react,
+          took,
+          src:srcDur||took,
+          blob,
+          viFallback,
+          liveTranscript:wsTranscript,
+          source:'Web Speech'
+        };
+        sessionRecords.push(recObj);
+        const cardEl=addResultItem(recObj);
+        transcribeWithWhisper(blob, tgtLang).then(wText=>{
+          if(!wText)return;
+          const ta=cardEl.querySelector('textarea.edit-tr');
+          const srcBadge=cardEl.querySelector('.tr-src-tag');
+          if(ta && ta.dataset.edited!=='1')ta.value=wText;
+          if(srcBadge)srcBadge.textContent='Whisper Cloud';
+        }).catch(()=>{});
+        continue;
+      }
+
+      const tListen=performance.now();
+      let srcDur=0,viFallback=false;
+      const listenTick=setInterval(()=>{
+        $('clock').textContent=((performance.now()-tListen)/1000).toFixed(1)+'s';
+      },100);
+
+      for(const c of u.chunks){
+        if(stop)break;
+        const key=`${c.lang}|${c.spk}|${c.t}`;
+        let pre=preloaded.get(key);
+        if(!pre){
+          setPlayPhase('wait','Đang chờ audio');
+          pre=await getSegmentPromise(c);
+          preloaded.set(key,pre);
+          setPlayPhase('listen','Nghe đề');
+        }
+        if(pre?.mode==='audio'){
+          markFirstAudio('audio '+c.lang.toUpperCase());
+          await playUrl(pre.url,+$('spd').value);
+          srcDur+=(pre.dur||0)/Math.max(0.5,+$('spd').value);
+        }else if(pre?.mode==='webspeech'){
+          markFirstAudio('webspeech VI');
+          const ws=await speakWebSpeechVi(pre.text);
+          if(ws.ok)srcDur+=ws.dur||0;
+        }else{
+          if(c.lang==='vi')viFallback=true;
+          $('promptText').textContent+=c.t+'\n';
+          await sleep(Math.max(2500,c.t.split(/\s+/).length*350));
+        }
+        if(u.full)await sleep(250);
+      }
+
+      clearInterval(listenTick);
+      const actualListenDur=Math.max((performance.now()-tListen)/1000,srcDur);
+      if(stop)break;
+
+      if(u.listenOnly){
+        await sleep(300);
+        continue;
+      }
+
+      const len=l=>u.chunks.reduce((n,c)=>n+(c.lang===l?c.t.length:0),0);
+      const tgtLang=len('en')>=len('vi')?'vi':'en';
+
+      setPlayPhase('speak', tgtLang==='vi'?'Đang ghi âm (VI)':'Đang ghi âm (EN)', tgtLang);
+
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      ctx=new AudioCtx();
+      if(ctx.state==='suspended')await ctx.resume();
+      const an=ctx.createAnalyser();
+      an.fftSize=1024;
+      an.smoothingTimeConstant=0.75;
+      const srcNode=ctx.createMediaStreamSource(stream);
+      srcNode.connect(an);
+      const buf=new Uint8Array(an.fftSize);
+
+      const rec=new MediaRecorder(stream);
+      const parts=[];
+      rec.ondataavailable=e=>{if(e.data&&e.data.size>0)parts.push(e.data)};
+      rec.start();
+
+      startWaveform(an, buf);
+
+      let latestLive='';
+      if(SR){
+        getSharedSR();
+        const srLang=tgtLang==='en'?'en-US':'vi-VN';
+        await startSharedSR(srLang, txt=>{
+          latestLive=txt;
+          $('liveTr').textContent=txt||'Đang nghe từ micro...';
+        });
+      }
+
+      const t0=performance.now();
+      let react=null;
+      const speakTick=setInterval(()=>{
+        $('clock').textContent=((performance.now()-t0)/1000).toFixed(1)+'s';
+        an.getByteTimeDomainData(buf);
+        let m=0;
+        for(const b of buf)m=Math.max(m,Math.abs(b-128));
+        if(react==null&&m>12)react=(performance.now()-t0)/1000;
+      },100);
+
+      $('done').disabled=false;
+      await new Promise(r=>{finishSpeak=r;});
+      finishSpeak=null;
+      $('done').disabled=true;
+      clearInterval(speakTick);
+      stopWaveform();
+
+      const took=(performance.now()-t0)/1000;
+      const stoppedText=await stopSharedSR();
+      await new Promise(r=>{
+        if(rec.state!=='inactive'){rec.onstop=r;rec.stop();}
+        else r();
+      });
+      await ctx.close();
+      ctx=null;
+
+      const blob=new Blob(parts,{type:rec.mimeType||'audio/webm'});
+      const wsTranscript=(stoppedText||latestLive||'').trim();
+      const recObj={
+        idx:sessionRecords.length+1,
+        label:u.label,
+        tgtLang,
+        chunks:u.chunks,
+        react,
+        took,
+        src:actualListenDur,
+        blob,
+        viFallback,
+        liveTranscript:wsTranscript,
+        source:'Web Speech'
+      };
+      sessionRecords.push(recObj);
+      const cardEl=addResultItem(recObj);
+
+      transcribeWithWhisper(blob, tgtLang).then(wText=>{
+        if(!wText)return;
+        const ta=cardEl.querySelector('textarea.edit-tr');
+        const srcBadge=cardEl.querySelector('.tr-src-tag');
+        if(ta && ta.dataset.edited!=='1')ta.value=wText;
+        if(srcBadge)srcBadge.textContent='Whisper Cloud';
+      }).catch(()=>{
+        const srcBadge=cardEl.querySelector('.tr-src-tag');
+        if(srcBadge)srcBadge.textContent='Web Speech';
+      });
+
+      if(!stop && uIndex<units.length-1){
+        await sleep(180);
+      }
+    }
+
+    if(sessionRecords.length>0){
+      renderSummary(firstAudioWaitSec, firstAudioMode);
+      showScreen('res');
+    }else{
+      showScreen('setup');
+      st(stop?'Đã dừng trước lượt dịch đầu tiên.':'Hoàn tất phần nghe.');
+    }
+  }catch(e){
+    showBanner('Lỗi buổi luyện: '+e.message);
+    showScreen('setup');
+  }finally{
+    stopWaveform();
+    await stopSharedSR();
+    window.speechSynthesis?.cancel();
+    if(ctx){try{await ctx.close();}catch(_){}}
+    $('preloadCard').hidden=true;
+    busy=false;
+  }
+};
+
+$('quit').onclick=()=>{
+  stop=true;
+  haltAudio?.();
+  window.speechSynthesis?.cancel();
+  finishSpeak?.();
+};
+$('cancelLoad').onclick=()=>{stop=true;$('preloadMsg').textContent='Đang hủy...';};
+$('done').onclick=()=>finishSpeak?.();
+$('backSetup').onclick=()=>{
+  showScreen('setup');
+  st('Đã quay lại Setup.');
+};
+
+document.addEventListener('keydown',e=>{
+  if($('play').hidden||e.repeat)return;
+  if(e.code==='Space'){e.preventDefault();if(!$('done').disabled)finishSpeak?.();}
+  if(e.key==='Escape')$('quit').click();
+});
+
+function renderSummary(firstWaitSec=null, firstWaitMode=''){
+  const count=sessionRecords.length;
+  const totalSpeak=sessionRecords.reduce((s,r)=>s+r.took,0);
+  const reacts=sessionRecords.map(r=>r.react).filter(x=>x!=null);
+  const avgReact=reacts.length?(reacts.reduce((a,b)=>a+b,0)/reacts.length).toFixed(1)+'s':'-';
+  const waitDisplay=firstWaitSec!=null?`${firstWaitSec}s`:'-';
+  const waitTitle=firstWaitMode?`Chờ phát đầu (${firstWaitMode})`:'Chờ phát đầu';
+  $('summaryStrip').innerHTML=`
+    <div class="sum-cell"><div class="k">Số lượt đã dịch</div><div class="v">${count}</div></div>
+    <div class="sum-cell"><div class="k">Tổng thời gian nói</div><div class="v">${totalSpeak.toFixed(1)}s</div></div>
+    <div class="sum-cell"><div class="k">Phản ứng trung bình</div><div class="v">${avgReact}</div></div>
+    <div class="sum-cell"><div class="k">${esc(waitTitle)}</div><div class="v">${waitDisplay}</div></div>
+  `;
+}
+
+function addResultItem(r){
+  const el=document.createElement('details');
+  el.className='acc-item';
+  el.open=true;
+  const srcText=r.chunks.map(c=>c.t).join(' ');
+  const ratio=r.src>0?` (${(r.took/r.src).toFixed(2)}x)`:'';
+  const dirLabel=r.tgtLang==='en'?'VI → EN':'EN → VI';
+  const audioUrl=URL.createObjectURL(r.blob);
+
+  el.innerHTML=`
+    <summary class="acc-sum">
+      <span>#${r.idx} · ${esc(r.label)} · ${dirLabel}</span>
+      <span class="acc-metrics">Phản ứng ${r.react==null?'?':r.react.toFixed(1)+'s'} · Nói ${r.took.toFixed(1)}s / Nghe ${r.src.toFixed(1)}s${ratio}</span>
+    </summary>
+    <div class="acc-body">
+      <div class="pair-grid">
+        <div>
+          <div class="col-lbl"><span>Đề gốc</span></div>
+          <pre class="src-quote">${esc(srcText)}</pre>
+        </div>
+        <div>
+          <div class="col-lbl">
+            <span>Transcript (${r.tgtLang.toUpperCase()})</span>
+            <span class="tr-src-tag" style="color:var(--acc)">${esc(r.source)}</span>
+          </div>
+          <textarea class="edit-tr" placeholder="(Chưa có transcript - gõ sửa trực tiếp)">${esc(r.liveTranscript)}</textarea>
+        </div>
+      </div>
+      <div class="rec-bar">
+        <audio controls src="${audioUrl}"></audio>
+        <a class="dl-link" download="luot-${r.idx}.webm" href="${audioUrl}">Tải bản ghi</a>
+      </div>
+    </div>
+  `;
+
+  const ta=el.querySelector('textarea.edit-tr');
+  ta.addEventListener('input',()=>{ta.dataset.edited='1';});
+  $('res').appendChild(el);
+  return el;
+}
+
+const warns=[];
+if(!window.isSecureContext)warns.push('Cần mở qua HTTPS hoặc http://localhost để dùng micro.');
+if(!SR)warns.push('Trình duyệt không hỗ trợ Web Speech API; vẫn ghi âm và dùng Whisper Cloud nếu đã cấu hình.');
+if(warns.length)showBanner(warns.join(' '));
+
+autoInitTtsOnOpen();
+</script>
+</body>
+</html>
