@@ -1247,6 +1247,42 @@ body,.hd,.editor-surface,.group-card,.wave-panel,.tr-panel,.sum-cell,.acc-item,.
 .confirm-box.danger .confirm-ok{background:var(--err)}
 .confirm-box.danger .confirm-ok:hover{filter:brightness(1.08)}
 
+
+/* ===================== Consent / Kho đề / Ủng hộ ===================== */
+.editor-top{flex-wrap:wrap}
+.editor-actions{flex-wrap:wrap}
+.consent-box{max-width:520px}
+.consent-scroll{max-height:175px;overflow-y:auto;overscroll-behavior:contain;border:0.5px solid var(--bd-strong);border-radius:12px;background:var(--bg);padding:10px 14px;font-size:13px;line-height:1.55;color:var(--fg)}
+.consent-scroll p{margin:0 0 7px}
+.consent-scroll p:last-child{margin-bottom:0}
+.consent-scroll a{color:var(--acc);text-decoration:none}
+.consent-scroll a:hover{text-decoration:underline}
+.consent-hint{margin:8px 2px 0;font-size:12px;color:var(--mut);min-height:18px}
+.consent-hint.ok{color:var(--ok)}
+.consent-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.consent-check input{margin-top:2px;width:17px;height:17px;accent-color:var(--acc);flex-shrink:0}
+.consent-check.locked{opacity:.5;cursor:not-allowed}
+.consent-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.consent-actions .btn-primary{padding:9px 20px;font-size:14px}
+
+.pb-box{max-width:620px}
+.pb-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pb-chip{border:0.5px solid var(--bd-strong);background:var(--bg);color:var(--fg);border-radius:var(--r-pill);padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.pb-chip:hover{background:var(--seg-bg)}
+.pb-chip.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.pb-list{display:flex;flex-direction:column;gap:10px}
+.pb-card{background:var(--surface-2);border:0.5px solid var(--bd);border-radius:14px;padding:14px 16px;animation:riseIn .35s var(--ease-out) backwards}
+.pb-card h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.pb-meta{font-size:12px;color:var(--mut);margin-top:3px}
+.pb-note{margin:8px 0 12px;font-size:13px;line-height:1.5;color:var(--fg)}
+
+.donate-box{max-width:400px}
+.donate-body{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px}
+.donate-qr{width:100%;max-width:220px;border-radius:14px;border:0.5px solid var(--bd-strong);background:#fff}
+.donate-note{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.donate-note code{background:var(--seg-bg);padding:2px 8px;border-radius:6px;color:var(--fg);font-size:12.5px}
+.donate-link{display:inline-block;text-decoration:none;text-align:center}
+
 /* Tôn trọng người dùng tắt hiệu ứng chuyển động */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -1305,6 +1341,7 @@ body,.hd,.editor-surface,.group-card,.wave-panel,.tr-panel,.sum-cell,.acc-item,.
           <button type="button" id="tabChunk">Chunk (0)</button>
         </div>
         <div class="editor-actions">
+          <button class="btn-text" id="promptBankBtn" type="button">Kho đề</button>
           <button class="btn-text" id="sampleBtn" type="button">Đề mẫu để test</button>
           <button class="btn-text" id="clearBtn" type="button">Xóa hết</button>
         </div>
@@ -1407,6 +1444,8 @@ body,.hd,.editor-surface,.group-card,.wave-panel,.tr-panel,.sum-cell,.acc-item,.
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/AUDIO_RECORDING_CONSENT.md" target="_blank" rel="noopener noreferrer">Audio Recording Consent</a>
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
       <button class="footer-link-btn footer-toggle" id="legalToggle" type="button" aria-expanded="false" aria-controls="legalMore"><span class="lt-txt">Xem thêm (7)</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="footer-link-btn" id="consentBtn" type="button">Quyền dữ liệu</button>
+      <button class="footer-link-btn" id="donateBtn" type="button">Mời mình ly cà phê</button>
     </nav>
   </div>
   <div class="legal-more" id="legalMore">
@@ -1561,6 +1600,65 @@ Yêu cầu:
   </div>
 </div>
 
+<!-- CONSENT MODAL -->
+<div class="modal-backdrop" id="consentModal" hidden>
+  <div class="about-box consent-box" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+    <div class="about-hd">
+      <div>
+        <h2 id="consentTitle">Quyền dữ liệu và micro</h2>
+        <div class="about-sub">Đọc hết nội dung bên dưới để mở khóa các ô lựa chọn.</div>
+      </div>
+    </div>
+    <div class="consent-scroll" id="consentScroll" tabindex="0" role="region" aria-label="Nội dung quyền dữ liệu">
+      <p>1. Micro chỉ được bật sau khi bạn bấm "Bắt đầu" và xác nhận hộp này. Trình duyệt sẽ hỏi quyền micro riêng.</p>
+      <p>2. Giọng đọc (TTS) chủ yếu chạy ngay trên trình duyệt của bạn. Mô hình giọng đọc được tải từ CDN công khai khi mở trang.</p>
+      <p>3. Mỗi lượt nói được ghi âm để bạn nghe lại và tải về. Bản ghi âm nằm trong trình duyệt và không được tải lên Dashboard.</p>
+      <p>4. Để tạo transcript, âm thanh có thể được xử lý qua Web Speech API của trình duyệt (do nhà cung cấp trình duyệt xử lý) hoặc Whisper Cloud nếu bạn tự cấu hình URL và API key trong Cài đặt. Khi đó bản ghi lượt nói được gửi tới dịch vụ bạn chọn.</p>
+      <p>5. Đồng bộ lịch sử lên Dashboard (transcript và số liệu thời gian) và dùng ẩn danh cho nghiên cứu khoa học (NCKH) chỉ chạy khi bạn tự chọn ô thứ hai bên dưới.</p>
+      <p>6. Nếu bỏ trống ô thứ hai, bạn vẫn luyện cục bộ bình thường và không có phiên nào được tạo trên Dashboard.</p>
+      <p>7. Bạn có thể xem lại hoặc đổi lựa chọn bất cứ lúc nào qua nút "Quyền dữ liệu" ở cuối trang.</p>
+      <p>Tài liệu chi tiết (mở tab mới):
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/AUDIO_RECORDING_CONSENT.md" target="_blank" rel="noopener noreferrer">Audio Recording Consent</a>,
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Privacy Policy</a>,
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/DATA_RETENTION_AND_DELETION.md" target="_blank" rel="noopener noreferrer">Data Retention &amp; Deletion</a>.</p>
+    </div>
+    <div class="consent-hint" id="consentHint">Cuộn tới cuối khung để mở khóa các ô chọn.</div>
+    <label class="consent-check locked"><input type="checkbox" id="consentMic" disabled><span>Tôi hiểu micro sẽ ghi âm lượt nói của tôi và âm thanh có thể được xử lý qua Web Speech hoặc Whisper Cloud để tạo transcript. (Bắt buộc)</span></label>
+    <label class="consent-check locked"><input type="checkbox" id="consentSync" disabled><span>Tôi đồng ý lưu transcript và số liệu thời gian lên Dashboard, và cho phép dùng ẩn danh phục vụ NCKH. (Tùy chọn, bỏ trống vẫn luyện cục bộ bình thường)</span></label>
+    <div class="consent-actions">
+      <button class="btn-quiet" id="consentCancel" type="button">Hủy</button>
+      <button class="btn-primary" id="consentOk" type="button" disabled>Đồng ý và tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROMPT BANK MODAL -->
+<div class="modal-backdrop" id="promptBankModal" hidden>
+  <div class="about-box pb-box" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+    <div class="about-hd">
+      <div>
+        <h2 id="pbTitle">Kho đề</h2>
+        <div class="about-sub">Đề luyện tập có sẵn. Chọn một đề để đưa vào khung soạn thảo.</div>
+      </div>
+      <button class="btn-quiet" id="closePromptBank" type="button">Đóng</button>
+    </div>
+    <div class="pb-filters" id="pbFilters"></div>
+    <div class="pb-list" id="pbList"></div>
+  </div>
+</div>
+
+<!-- DONATE MODAL -->
+<div class="modal-backdrop" id="donateModal" hidden>
+  <div class="about-box donate-box" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+    <div class="about-hd">
+      <h2 id="donateTitle">Mời mình ly cà phê</h2>
+      <button class="btn-quiet" id="closeDonate" type="button">Xong</button>
+    </div>
+    <p class="about-text" id="donateIntro"></p>
+    <div class="donate-body" id="donateBody"></div>
+  </div>
+</div>
+
 <!-- CONFIRM MODAL -->
 <div class="modal-backdrop confirm-backdrop" id="confirmModal" hidden>
   <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
@@ -1615,7 +1713,7 @@ window.UI=(function(){
     noB.textContent=o.cancelText||'Hủy';
     return new Promise(resolve=>{
       const finish=v=>{
-        document.removeEventListener('keydown',onKey,true);
+        window.removeEventListener('keydown',onKey,true);
         okB.onclick=noB.onclick=m.onclick=null;
         resolve(v);
         close(m).then(()=>{busy=false;if(prev&&prev.focus&&document.contains(prev)){try{prev.focus({preventScroll:true});}catch(_){}}});
@@ -1625,7 +1723,7 @@ window.UI=(function(){
         else if(e.key==='Tab'){e.preventDefault();(document.activeElement===okB?noB:okB).focus();}
         else if(e.code==='Space'||e.key==='Enter'){e.stopImmediatePropagation();}
       };
-      document.addEventListener('keydown',onKey,true);
+      window.addEventListener('keydown',onKey,true);
       okB.onclick=()=>finish(true);
       noB.onclick=()=>finish(false);
       m.onclick=e=>{if(e.target===m)finish(false);};
@@ -1633,12 +1731,23 @@ window.UI=(function(){
       (o.danger?noB:okB).focus();
     });
   }
-  return{open,close,confirm};
+  return{open,close,confirm,confirming:()=>busy};
 })();
 </script>
 
 <script type="module" src="./dashboard.js"></script>
 <script type="module">
+/* ===== Cấu hình ủng hộ (tự điền; để trống thì phần tương ứng sẽ không hiện) =====
+   coffeeUrl    : link Buy Me a Coffee / trang ủng hộ THẬT của bạn (bắt đầu bằng https://)
+   qrImage      : đường dẫn ảnh QR THẬT, ví dụ './donate-qr.png' (đặt file cùng thư mục với index.html)
+   transferNote : nội dung chuyển khoản gợi ý, hiện kèm nút Copy khi có qrImage
+   intro        : lời giới thiệu ngắn trong hộp ủng hộ */
+const DONATE_CONFIG={
+  coffeeUrl:'',
+  qrImage:'',
+  transferNote:'Ung ho Luyen Phien dich',
+  intro:'Ứng dụng này miễn phí và sẽ vẫn miễn phí. Nếu thấy hữu ích và muốn ủng hộ tác giả, bạn có thể mời mình một ly cà phê. Việc này hoàn toàn tự nguyện, không ảnh hưởng gì đến quyền sử dụng.'
+};
 const $=id=>document.getElementById(id);
 const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
 const EN_MODELS=['af_heart','am_michael','bf_emma'];
@@ -2269,14 +2378,13 @@ async function requestMicPermissionOnOpen(){
 async function autoInitTtsOnOpen(){
   checkWhisperHealth();
   st('Đang tải model TTS...', {loading:true, pct:20});
-  const mic=requestMicPermissionOnOpen();
   const src=$('viSource').value;
   const vi=(async()=>{
     if(!await ensureVitsLoaded())return;
     await downloadVoice(src==='piper_25h'?VI_FREE_VOICES[1]:VI_FREE_VOICES[0]);
   })().catch(()=>{});
   const en=ensureKokoroWorker().catch(()=>null);
-  await Promise.all([en,vi,mic]);
+  await Promise.all([en,vi]);
   setTtsStatus({ready:!!kok,device:kokDevice});
   st(items.length?'Sẵn sàng. Nhấn "Tạo audio" hoặc "Bắt đầu".':'Sẵn sàng.', {loading:false});
 }
@@ -2840,6 +2948,10 @@ function showScreen(name){
 $('go').onclick=async()=>{
   if(busy||!items.length)return;
   busy=true;
+  const consent=await requestConsent();
+  if(!consent){busy=false;return;}
+  const canSync=!!getSavedConsent()?.syncAccepted;
+  let dbSessionId=null;
   const tClickGo=performance.now();
   let firstAudioLogged=false;
   let firstAudioWaitSec=null;
@@ -2857,10 +2969,6 @@ $('go').onclick=async()=>{
   $('res').querySelectorAll('audio').forEach(a=>URL.revokeObjectURL(a.src));
   sessionRecords=[];
   units=buildPlan();
-  const dbSessionId = await window.AppAccount?.createSession({
-    mode: $('mode').value,
-    sourceText: $('src').value
-  });
   $('res').innerHTML='';
   showScreen('none');
 
@@ -2872,6 +2980,15 @@ $('go').onclick=async()=>{
     showScreen('setup');
     busy=false;
     return;
+  }
+
+  if(canSync){
+    try{
+      dbSessionId=(await window.AppAccount?.createSession({
+        mode: $('mode').value,
+        sourceText: $('src').value
+      }))||null;
+    }catch(_){dbSessionId=null;}
   }
 
   let ctx=null;
@@ -3019,7 +3136,7 @@ $('go').onclick=async()=>{
         };
         sessionRecords.push(recObj);
         const cardEl=addResultItem(recObj);
-        const dbTurnPromise = window.AppAccount?.saveTurn(dbSessionId, recObj);
+        const dbTurnPromise = dbSessionId ? window.AppAccount?.saveTurn(dbSessionId, recObj) : null;
         const taEdit = cardEl.querySelector('textarea.edit-tr');
         taEdit?.addEventListener('change', async () => {
           const tid = await dbTurnPromise;
@@ -3177,7 +3294,7 @@ $('go').onclick=async()=>{
       };
       sessionRecords.push(recObj);
       const cardEl=addResultItem(recObj);
-      const dbTurnPromise = window.AppAccount?.saveTurn(dbSessionId, recObj);
+      const dbTurnPromise = dbSessionId ? window.AppAccount?.saveTurn(dbSessionId, recObj) : null;
       const taEdit = cardEl.querySelector('textarea.edit-tr');
       taEdit?.addEventListener('change', async () => {
         const tid = await dbTurnPromise;
@@ -3210,7 +3327,7 @@ $('go').onclick=async()=>{
       const totalSpeak = sessionRecords.reduce((s, r) => s + r.took, 0);
       const reacts = sessionRecords.map(r => r.react).filter(x => x != null);
       const avgReact = reacts.length ? reacts.reduce((a, b) => a + b, 0) / reacts.length : null;
-      window.AppAccount?.finalizeSession(dbSessionId, {
+      if(dbSessionId)window.AppAccount?.finalizeSession(dbSessionId, {
         totalTurns: sessionRecords.length,
         totalSpeakSec: totalSpeak,
         avgReactSec: avgReact,
@@ -3321,6 +3438,264 @@ const warns=[];
 if(!window.isSecureContext)warns.push('Cần mở qua http://localhost:8080 để dùng micro.');
 if(!SR)warns.push('Trình duyệt không hỗ trợ Web Speech API; vẫn ghi âm và dùng Whisper nếu có.');
 if(warns.length)showBanner(warns.join(' '));
+
+/* ---------- Modal guard: Esc / bấm nền / chặn Space (cho 3 modal mới) ---------- */
+const guardedModals=new Map();
+function openModal(el,opts={}){
+  if(guardedModals.has(el))return;
+  const cancel=()=>closeModal(el);
+  const onKey=e=>{
+    if(UI.confirming&&UI.confirming())return;
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}
+    else if(e.code==='Space'){e.stopImmediatePropagation();}
+  };
+  const onBackdrop=e=>{if(e.target===el)cancel();};
+  window.addEventListener('keydown',onKey,true);
+  el.addEventListener('click',onBackdrop);
+  guardedModals.set(el,{onClose:opts.onClose,dispose:()=>{
+    window.removeEventListener('keydown',onKey,true);
+    el.removeEventListener('click',onBackdrop);
+  }});
+  UI.open(el);
+}
+function closeModal(el){
+  const g=guardedModals.get(el);
+  if(!g)return Promise.resolve();
+  guardedModals.delete(el);
+  g.dispose();
+  if(g.onClose)g.onClose();
+  return UI.close(el);
+}
+
+/* ---------- Consent (scroll-gated) ---------- */
+const CONSENT_KEY='interp_consent_v1';
+const CONSENT_VERSION=1;
+function getSavedConsent(){
+  try{
+    const r=JSON.parse(localStorage.getItem(CONSENT_KEY)||'null');
+    return(r&&r.version===CONSENT_VERSION&&r.micAccepted===true)?r:null;
+  }catch(_){return null;}
+}
+function saveConsent(rec){
+  try{localStorage.setItem(CONSENT_KEY,JSON.stringify(rec));}catch(_){}
+}
+let consentSession=null;
+function openConsent(mode='start'){
+  if(consentSession)return consentSession.promise;
+  const m=$('consentModal'),sc=$('consentScroll'),mic=$('consentMic'),sync=$('consentSync');
+  const ok=$('consentOk'),no=$('consentCancel'),hint=$('consentHint');
+  const labels=[mic.closest('label'),sync.closest('label')];
+  const saved=mode==='review'?getSavedConsent():null;
+  const openedAt=performance.now();
+  let unlocked=false,settled=false,resolveFn;
+  const promise=new Promise(r=>{resolveFn=r;});
+
+  const atBottom=()=>sc.scrollHeight-sc.scrollTop-sc.clientHeight<=4;
+  const refreshOk=()=>{ok.disabled=!(unlocked&&mic.checked);};
+  const setLock=l=>{
+    mic.disabled=sync.disabled=l;
+    labels.forEach(x=>x.classList.toggle('locked',l));
+    refreshOk();
+  };
+  const unlock=()=>{
+    if(unlocked)return;
+    unlocked=true;
+    setLock(false);
+    hint.textContent='Đã mở khóa. Hãy chọn các ô bên dưới.';
+    hint.classList.add('ok');
+  };
+  const check=()=>{if(!unlocked&&atBottom())unlock();};
+  const cleanup=()=>{
+    sc.removeEventListener('scroll',check);
+    window.removeEventListener('resize',check);
+    mic.onchange=sync.onchange=ok.onclick=no.onclick=null;
+  };
+  const finish=rec=>{
+    if(settled)return;
+    settled=true;
+    cleanup();
+    consentSession=null;
+    resolveFn(rec);
+  };
+
+  sc.scrollTop=0;
+  mic.checked=!!saved?.micAccepted;
+  sync.checked=!!saved?.syncAccepted;
+  hint.textContent='Cuộn tới cuối khung để mở khóa các ô chọn.';
+  hint.classList.remove('ok');
+  ok.textContent=mode==='review'?'Lưu lựa chọn':'Đồng ý và tiếp tục';
+  setLock(true);
+
+  sc.addEventListener('scroll',check,{passive:true});
+  window.addEventListener('resize',check);
+  mic.onchange=refreshOk;
+  sync.onchange=refreshOk;
+  no.onclick=()=>closeModal(m);
+  ok.onclick=()=>{
+    if(!unlocked||!mic.checked)return;
+    const rec={
+      version:CONSENT_VERSION,
+      micAccepted:true,
+      syncAccepted:!!sync.checked,
+      scrolledToBottom:unlocked,
+      readMs:Math.round(performance.now()-openedAt),
+      acceptedAt:new Date().toISOString()
+    };
+    saveConsent(rec);
+    finish(rec);
+    closeModal(m);
+  };
+
+  consentSession={promise};
+  openModal(m,{onClose:()=>finish(null)});
+  requestAnimationFrame(()=>{check();try{sc.focus({preventScroll:true});}catch(_){}});
+  return promise;
+}
+async function requestConsent(){
+  return getSavedConsent()||await openConsent('start');
+}
+$('consentBtn').onclick=async()=>{
+  const r=await openConsent('review');
+  if(r)st('Đã lưu lựa chọn quyền dữ liệu.');
+};
+
+/* ---------- Kho đề tĩnh (./prompts.json) ---------- */
+let pbData=null,pbTopic='all';
+async function loadPromptBank(){
+  if(pbData)return pbData;
+  let resp;
+  try{
+    resp=await fetch('./prompts.json',{cache:'no-cache'});
+  }catch(_){
+    throw new Error(location.protocol==='file:'
+      ?'Không đọc được prompts.json khi mở trực tiếp bằng file://. Hãy chạy qua http://localhost hoặc mở bản đã triển khai.'
+      :'Không tải được prompts.json. Hãy kiểm tra kết nối mạng rồi thử lại.');
+  }
+  if(!resp.ok)throw new Error('Không tìm thấy prompts.json (HTTP '+resp.status+'). Hãy kiểm tra file đã được đặt cùng thư mục với index.html.');
+  let data;
+  try{data=await resp.json();}
+  catch(_){throw new Error('prompts.json không đúng định dạng JSON.');}
+  const list=Array.isArray(data)?data:(Array.isArray(data&&data.prompts)?data.prompts:[]);
+  const clean=list.filter(p=>p&&p.id&&p.title&&Array.isArray(p.turns)&&p.turns.length&&(!p.phase||p.phase==='practice'));
+  if(!clean.length)throw new Error('prompts.json chưa có đề hợp lệ.');
+  pbData=clean;
+  return clean;
+}
+function renderPromptBank(){
+  const topics=[...new Set(pbData.map(p=>p.topic).filter(Boolean))];
+  $('pbFilters').innerHTML=['all',...topics].map(t=>
+    `<button type="button" class="pb-chip${t===pbTopic?' active':''}" data-topic="${esc(t)}">${t==='all'?'Tất cả':esc(t)}</button>`
+  ).join('');
+  const list=pbData.filter(p=>pbTopic==='all'||p.topic===pbTopic);
+  $('pbList').innerHTML=list.map(p=>`<article class="pb-card">
+    <h3>${esc(p.title)}</h3>
+    <div class="pb-meta">${esc(p.topic||'Khác')} · ${esc(p.level||'-')} · ${p.turns.length} lượt</div>
+    ${p.note?`<p class="pb-note">${esc(p.note)}</p>`:'<div style="height:10px"></div>'}
+    <button class="btn-quiet" type="button" data-pick="${esc(p.id)}">Chọn đề</button>
+  </article>`).join('')||'<div class="empty-hint">Không có đề thuộc chủ đề này.</div>';
+}
+async function pickPrompt(p){
+  if($('src').value.trim()&&!await UI.confirm({title:'Thay bằng đề này?',message:'Nội dung đề hiện tại trong khung soạn thảo sẽ bị thay bằng "'+p.title+'".',confirmText:'Chọn đề'}))return;
+  isManualParse=false;
+  bgGenId++;
+  clearTimeout(parseTimer);
+  $('src').value=p.turns.join('\n');
+  parse(false);
+  setEditorTab('text');
+  closeModal($('promptBankModal'));
+  st('Đã chọn đề "'+p.title+'" ('+p.turns.length+' lượt).');
+}
+$('pbFilters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-topic]');
+  if(!b||!pbData)return;
+  pbTopic=b.dataset.topic;
+  renderPromptBank();
+});
+$('pbList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pick]');
+  if(!b||!pbData)return;
+  const p=pbData.find(x=>String(x.id)===b.dataset.pick);
+  if(p)pickPrompt(p);
+});
+$('closePromptBank').onclick=()=>closeModal($('promptBankModal'));
+$('promptBankBtn').onclick=async()=>{
+  openModal($('promptBankModal'));
+  $('pbFilters').innerHTML='';
+  $('pbList').innerHTML='<div class="empty-hint">Đang tải kho đề...</div>';
+  try{
+    await loadPromptBank();
+    pbTopic='all';
+    renderPromptBank();
+  }catch(e){
+    $('pbList').innerHTML=`<div class="empty-hint" style="color:var(--err)">${esc(e.message)}</div>`;
+  }
+};
+
+/* ---------- Ủng hộ / Buy Me a Coffee ---------- */
+function safeHref(u){
+  if(!u)return '';
+  try{
+    const x=new URL(u,location.href);
+    return['http:','https:','file:'].includes(x.protocol)?x.href:'';
+  }catch(_){return '';}
+}
+function openDonate(){
+  const cfg=DONATE_CONFIG;
+  $('donateIntro').textContent=cfg.intro||'';
+  const body=$('donateBody');
+  body.textContent='';
+  const qr=safeHref(cfg.qrImage);
+  const link=safeHref(cfg.coffeeUrl);
+  if(qr){
+    const img=document.createElement('img');
+    img.className='donate-qr';
+    img.alt='Mã QR ủng hộ';
+    img.src=qr;
+    body.appendChild(img);
+    if(cfg.transferNote){
+      const row=document.createElement('div');
+      row.className='donate-note';
+      const lbl=document.createElement('span');
+      lbl.textContent='Nội dung chuyển khoản:';
+      const code=document.createElement('code');
+      code.textContent=cfg.transferNote;
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='btn-quiet';
+      btn.textContent='Copy';
+      btn.onclick=async()=>{
+        try{
+          await navigator.clipboard.writeText(cfg.transferNote);
+          btn.textContent='Đã copy';
+        }catch(_){
+          btn.textContent='Không copy được';
+        }
+        setTimeout(()=>{btn.textContent='Copy';},1400);
+      };
+      row.append(lbl,code,btn);
+      body.appendChild(row);
+    }
+  }
+  if(link){
+    const a=document.createElement('a');
+    a.className='btn-primary donate-link';
+    a.href=link;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.textContent='Mở trang ủng hộ';
+    body.appendChild(a);
+  }
+  if(!qr&&!link){
+    const p=document.createElement('p');
+    p.className='about-text';
+    p.style.color='var(--mut)';
+    p.textContent='Kênh ủng hộ chưa được thiết lập. Cảm ơn bạn đã quan tâm đến ứng dụng.';
+    body.appendChild(p);
+  }
+  openModal($('donateModal'));
+}
+$('donateBtn').onclick=openDonate;
+$('closeDonate').onclick=()=>closeModal($('donateModal'));
 
 /* Settings modal */
 const openSettings=()=>{UI.open($('settingsModal'));$('closeSettings').focus();};
