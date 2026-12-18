@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36538751/README.md)
 # Luyện Phiên dịch (Beta)
 
 **Phiên bản:** Open Beta 0.6
@@ -88,7 +87,7 @@ Micro trên trình duyệt yêu cầu ngữ cảnh bảo mật (HTTPS hoặc `ht
 
 ### Cloudflare Workers Static Assets
 
-Đặt `index.html`, `dashboard.js`, `prompts.json`, `legal/` vào một thư mục tài sản tĩnh, ví dụ `public/`, rồi khai báo trong `wrangler.jsonc`:
+Đặt `index.html`, `app.html`, `dashboard.js`, `prompts.json`, `legal/` vào một thư mục tài sản tĩnh, ví dụ `public/`, rồi khai báo trong `wrangler.jsonc`:
 
 ```jsonc
 {
@@ -165,7 +164,7 @@ Phần đăng nhập và lịch sử cần một dự án Supabase riêng của 
 
 **Whisper Cloud:** mở **Cài đặt → Tùy chọn nâng cao (Online)**, nhập endpoint tương thích OpenAI (ví dụ `https://api.groq.com/openai/v1/audio/transcriptions`), API key và tên model (mặc định `whisper-large-v3-turbo`), rồi bấm **Lưu & kiểm tra**.
 
-**Nút ủng hộ:** mở `index.html`, tìm `DONATE_CONFIG` ở đầu khối JS và tự điền `coffeeUrl` (link trang ủng hộ thật), `qrImage` (đường dẫn ảnh QR thật) và `transferNote`. Để trống thì phần tương ứng sẽ không hiện.
+**Nút ủng hộ:** mở `app.html`, tìm `DONATE_CONFIG` ở đầu khối JS và tự điền `coffeeUrl` (link trang ủng hộ thật), `qrImage` (đường dẫn ảnh QR thật) và `transferNote`. Để trống thì phần tương ứng sẽ không hiện.
 
 ---
 

@@ -1469,7 +1469,7 @@ body.auth-gate-dismissed .auth-gate.force-open{
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
       <span class="brand-name">Luyện Phiên dịch (Beta)</span>
-      <span class="ver-pill">Open Beta 0.5</span>
+      <span class="ver-pill">Open Beta 0.6</span>
     </div>
     <div class="hd-right">
       <div class="user-menu" id="userMenu">
@@ -1611,7 +1611,7 @@ body.auth-gate-dismissed .auth-gate.force-open{
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-top">
-    <span>Luyện Phiên dịch (Beta) - Open Beta 0.5 - © 2026 Bùi Minh Khánh</span>
+    <span>Luyện Phiên dịch (Beta) - Open Beta 0.6 - © 2026 Bùi Minh Khánh</span>
     <nav class="footer-links" aria-label="Pháp lý">
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/TERMS_OF_USE.md" target="_blank" rel="noopener noreferrer">Terms of Use</a>
       <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
@@ -1772,7 +1772,7 @@ Yêu cầu:
       <div class="about-avatar" id="aboutAvatar" title="Mika">M</div>
       <div>
         <div class="about-name">Bùi Minh Khánh (Mika)</div>
-        <div class="about-sub">Tác giả page · Luyện Phiên dịch (Beta) · Open Beta 0.5</div>
+        <div class="about-sub">Tác giả page · Luyện Phiên dịch (Beta) · Open Beta 0.6</div>
       </div>
     </div>
     <div class="about-sec">
@@ -1955,7 +1955,7 @@ window.UI=(function(){
 <script type="module">
 /* ===== Cấu hình ủng hộ (tự điền; để trống thì phần tương ứng sẽ không hiện) =====
    coffeeUrl    : link Buy Me a Coffee / trang ủng hộ THẬT của bạn (bắt đầu bằng https://)
-   qrImage      : đường dẫn ảnh QR THẬT, ví dụ './donate-qr.png' (đặt file cùng thư mục với index.html)
+   qrImage      : đường dẫn ảnh QR THẬT, ví dụ './donate-qr.png' (đặt file cùng thư mục với app.html)
    transferNote : nội dung chuyển khoản gợi ý, hiện kèm nút Copy khi có qrImage
    intro        : lời giới thiệu ngắn trong hộp ủng hộ */
 const DONATE_CONFIG={
@@ -2115,7 +2115,7 @@ function hideLoadingPopup(){
 }
 const logTime=(label,t0)=>{
   const ms=(performance.now()-t0).toFixed(1);
-  console.log(`[Timing] ${label}: ${ms} ms`);
+  if (dbgEnabled) console.log(`[Timing] ${label}: ${ms} ms`);
   return ms;
 };
 
@@ -3342,12 +3342,12 @@ function srSpin(s){
   r.onstart=()=>{
     s.running=true;
     s.startedAt=performance.now();
-    console.log('[SR] start', s.lang);
+    if (dbgEnabled) console.log('[SR] start', s.lang);
   };
   r.onaudiostart=()=>{
     s.heardAudio=true;
     showSrError('');
-    console.log('[SR] audiostart', s.lang);
+    if (dbgEnabled) console.log('[SR] audiostart', s.lang);
   };
   r.onresult=e=>{
     if(s.recog!==r||!s.onUpdate)return;
@@ -3360,7 +3360,7 @@ function srSpin(s){
     if(f.trim())s.localFinal=(s.localFinal+' '+f.trim()).trim();
     s.localInterim=it.trim();
     const joined=srJoin(s);
-    console.log('[SR] result', s.lang, { final: f.trim(), interim: it.trim(), total: joined });
+    if (dbgEnabled) console.log('[SR] result', s.lang, { final: f.trim(), interim: it.trim(), total: joined });
     s.onUpdate(joined);
   };
   r.onerror=ev=>{
@@ -3375,7 +3375,7 @@ function srSpin(s){
     s.finalTr=srJoin(s);
     s.localFinal=s.localInterim='';
     s.running=false;
-    console.log('[SR] end', s.lang, { saved: s.finalTr, active: s.active });
+    if (dbgEnabled) console.log('[SR] end', s.lang, { saved: s.finalTr, active: s.active });
     if(s.ended){const f=s.ended;s.ended=null;f();}
     if(!s.active||s.fatal)return;
     s.quick=(performance.now()-s.startedAt<800)?s.quick+1:0;
@@ -3414,7 +3414,7 @@ async function stopSharedSR(){
     s.ended=null;
   }
   const out=srJoin(s);
-  console.log('[SR] stopped', s.lang, { out });
+  if (dbgEnabled) console.log('[SR] stopped', s.lang, { out });
   s.onUpdate=null;
   s.recog=null;
   srState.cur=null;
@@ -4271,7 +4271,7 @@ async function loadPromptBank(){
       ?'Không đọc được prompts.json khi mở trực tiếp bằng file://. Hãy chạy qua http://localhost hoặc mở bản đã triển khai.'
       :'Không tải được prompts.json. Hãy kiểm tra kết nối mạng rồi thử lại.');
   }
-  if(!resp.ok)throw new Error('Không tìm thấy prompts.json (HTTP '+resp.status+'). Hãy kiểm tra file đã được đặt cùng thư mục với index.html.');
+  if(!resp.ok)throw new Error('Không tìm thấy prompts.json (HTTP '+resp.status+'). Hãy kiểm tra file đã được đặt cùng thư mục với app.html.');
   let data;
   try{data=await resp.json();}
   catch(_){throw new Error('prompts.json không đúng định dạng JSON.');}
