@@ -1701,7 +1701,7 @@ Yêu cầu:
       <button class="btn-quiet" id="closeAbout" type="button">Xong</button>
     </div>
     <div class="about-profile">
-      <div class="about-avatar" aria-hidden="true">M</div>
+      <div class="about-avatar" id="aboutAvatar" title="Mika">M</div>
       <div>
         <div class="about-name">Bùi Minh Khánh (Mika)</div>
         <div class="about-sub">Tác giả page · Luyện Phiên dịch (Beta) · Open Beta 0.5</div>
@@ -1715,6 +1715,32 @@ Yêu cầu:
         <a class="about-pill" href="https://github.com/MinhKhanh79/LuyenPhienDichDAV" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- DEBUGGER MODAL (ẩn - nhấn avatar 10 lần trong Giới thiệu) -->
+<div class="modal-backdrop" id="debugModal" hidden>
+  <div class="about-box dbg-box" role="dialog" aria-modal="true" aria-labelledby="dbgTitle">
+    <div class="about-hd">
+      <div>
+        <h2 id="dbgTitle">Debugger Mode</h2>
+        <div class="about-sub">Ghi log TTS / STT / Micro để xuất gửi AI kiểm tra lỗi.</div>
+      </div>
+      <button class="btn-quiet" id="closeDebug" type="button">Đóng</button>
+    </div>
+    <div class="dbg-toolbar">
+      <label class="dbg-toggle">
+        <input type="checkbox" id="dbgEnableChk">
+        <span>Bật Logger</span>
+      </label>
+      <div class="dbg-actions">
+        <button class="btn-quiet" id="dbgCopyBtn" type="button">Copy log</button>
+        <button class="btn-quiet" id="dbgExportBtn" type="button">Xuất .txt</button>
+        <button class="btn-text" id="dbgClearBtn" type="button" style="color:var(--err)">Xóa log</button>
+      </div>
+    </div>
+    <pre class="dbg-log" id="dbgLogView">Chưa có log.</pre>
+    <div class="dbg-meta" id="dbgMeta">0 dòng log</div>
   </div>
 </div>
 
@@ -1926,6 +1952,111 @@ const logTime=(label,t0)=>{
   console.log(`[Timing] ${label}: ${ms} ms`);
   return ms;
 };
+
+/* ---------- Hidden Debugger & Logger ---------- */
+const DBG_KEY='interp_debug_enabled_v1';
+const dbgLogs=[];
+let dbgEnabled=localStorage.getItem(DBG_KEY)==='1';
+
+function fmtArg(a){
+  if(a instanceof Error)return `${a.name}: ${a.message}${a.stack?'\n'+a.stack:''}`;
+  if(typeof a==='object'&&a!==null){
+    try{return JSON.stringify(a);}catch(_){return String(a);}
+  }
+  return String(a);
+}
+function pushDbg(level,tag,...args){
+  if(!dbgEnabled&&level!=='error'&&level!=='warn')return;
+  const ts=new Date().toISOString().slice(11,23);
+  const line=`[${ts}] [${level.toUpperCase()}] [${tag}] ${args.map(fmtArg).join(' ')}`;
+  dbgLogs.push(line);
+  if(dbgLogs.length>500)dbgLogs.shift();
+  const view=$('dbgLogView');
+  if(view&&!$('debugModal').hidden){
+    view.textContent=dbgLogs.join('\n')||'Chưa có log.';
+    view.scrollTop=view.scrollHeight;
+    $('dbgMeta').textContent=`${dbgLogs.length} dòng log`;
+  }
+}
+function dbg(tag,...args){pushDbg('info',tag,...args);}
+
+const _origWarn=console.warn.bind(console);
+const _origErr=console.error.bind(console);
+console.warn=(...a)=>{pushDbg('warn','console',...a);_origWarn(...a);};
+console.error=(...a)=>{pushDbg('error','console',...a);_origErr(...a);};
+window.addEventListener('error',e=>pushDbg('error','window',e.message,`(${e.filename}:${e.lineno})`));
+window.addEventListener('unhandledrejection',e=>pushDbg('error','promise',e.reason));
+
+function buildDebugReport(){
+  const info=[
+    '=== Luyen Phien Dich - Debug Report ===',
+    `Time: ${new Date().toISOString()}`,
+    `URL: ${location.href}`,
+    `Protocol: ${location.protocol} | SecureContext: ${window.isSecureContext}`,
+    `UserAgent: ${navigator.userAgent}`,
+    `TTS EN ready: ${!!kok} (${kokDevice})`,
+    `VI source: ${$('viSource')?.value} | Custom VI URL: ${$('viUrl')?.value||'none'}`,
+    `VI voices downloaded: ${[...downloadedVoices].join(', ')||'none'}`,
+    `Web Speech SR: ${!!SR} | speechSynthesis: ${'speechSynthesis' in window}`,
+    `speechSynthesis VI voices: ${('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi')).map(v=>v.name+' ('+v.lang+')').join(', ')||'none':'n/a'}`,
+    `Mic active tracks: ${micStream?micStream.getAudioTracks().filter(t=>t.readyState==='live').length:0}`,
+    `Consent saved: ${localStorage.getItem('interp_consent_v1')||'none'}`,
+    `Logger enabled: ${dbgEnabled}`,
+    '--- LOGS ---',
+    dbgLogs.join('\n')||'(empty)'
+  ];
+  return info.join('\n');
+}
+
+function openDebugModal(){
+  $('dbgEnableChk').checked=dbgEnabled;
+  $('dbgLogView').textContent=dbgLogs.join('\n')||'Chưa có log.';
+  $('dbgMeta').textContent=`${dbgLogs.length} dòng log`;
+  openModal($('debugModal'));
+}
+
+let avtTapCount=0,avtTapTimer=0;
+$('aboutAvatar')?.addEventListener('click',()=>{
+  clearTimeout(avtTapTimer);
+  avtTapCount++;
+  avtTapTimer=setTimeout(()=>{avtTapCount=0;},3000);
+  if(avtTapCount>=10){
+    avtTapCount=0;
+    dbgEnabled=true;
+    localStorage.setItem(DBG_KEY,'1');
+    dbg('debug','Unlocked via 10 taps on avatar');
+    openDebugModal();
+  }
+});
+$('closeDebug')?.addEventListener('click',()=>closeModal($('debugModal')));
+$('dbgEnableChk')?.addEventListener('change',e=>{
+  dbgEnabled=e.target.checked;
+  localStorage.setItem(DBG_KEY,dbgEnabled?'1':'0');
+  if(dbgEnabled)dbg('debug','Logger turned ON');
+});
+$('dbgClearBtn')?.addEventListener('click',()=>{
+  dbgLogs.length=0;
+  $('dbgLogView').textContent='Chưa có log.';
+  $('dbgMeta').textContent='0 dòng log';
+});
+$('dbgCopyBtn')?.addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(buildDebugReport());
+    $('dbgCopyBtn').textContent='Đã copy';
+    setTimeout(()=>{$('dbgCopyBtn').textContent='Copy log';},1400);
+  }catch(_){
+    st('Không copy được log.');
+  }
+});
+$('dbgExportBtn')?.addEventListener('click',()=>{
+  const blob=new Blob([buildDebugReport()],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`luyenphiendich-debug-${Date.now()}.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
 
 /* Tabs: Văn bản / Chunk */
 function setEditorTab(which){
@@ -2461,23 +2592,34 @@ const voiceP=new Map();
 function ensureVitsLoaded(){
   if(vitsP)return vitsP;
   const t0=performance.now();
+  dbg('tts-vi','Loading vits-web module...');
   vitsP=import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
-    .then(m=>{vits=m;logTime('load vits-web module',t0);return m;})
-    .catch(()=>{setTimeout(()=>{vitsP=null;},30000);return null;});
+    .then(m=>{vits=m;dbg('tts-vi','vits-web loaded ok',Object.keys(m||{}));logTime('load vits-web module',t0);return m;})
+    .catch(e=>{
+      console.error('[VITS load]',e);
+      setTimeout(()=>{vitsP=null;},30000);
+      return null;
+    });
   return vitsP;
 }
 
 function downloadVoice(id,onStatus){
   if(!voiceP.has(id)){
     const t0=performance.now();
+    dbg('tts-vi','Downloading voice',id);
     voiceP.set(id,vits.download(id,p=>{
       if(p&&p.total&&onStatus){
         onStatus('Đang tải giọng VI: '+Math.round(p.loaded/p.total*100)+'%');
       }
     }).then(()=>{
       downloadedVoices.add(id);
+      dbg('tts-vi','Voice downloaded ok',id);
       logTime(`download VI voice ${id}`,t0);
-    }).catch(e=>{voiceP.delete(id);throw e;}));
+    }).catch(e=>{
+      console.error('[VITS download]',id,e);
+      voiceP.delete(id);
+      throw e;
+    }));
   }
   return voiceP.get(id);
 }
@@ -2576,7 +2718,9 @@ async function prepareViAudio(text,onStatus){
       const key=`vi-url|${customUrl}|${text}`;
       const a=await getOrCreateAudio(key,()=>synthCustomViBlob(text,customUrl));
       return {spoken:true,url:a.url,dur:a.dur||0,note:'Custom VI',mode:'audio'};
-    }catch(_){}
+    }catch(e){
+      console.error('[Custom VI TTS]',customUrl,e);
+    }
   }
 
   const piperOrder=srcMode==='piper_vais'?['vi_VN-vais1000-medium']
@@ -2587,8 +2731,11 @@ async function prepareViAudio(text,onStatus){
     try{
       const key=`vi-piper|${vid}|${text}`;
       const a=await getOrCreateAudio(key,()=>synthPiperViBlob(text,vid,onStatus));
+      dbg('tts-vi','Prepared Piper audio ok',vid);
       return {spoken:true,url:a.url,dur:a.dur||0,note:vid,mode:'audio'};
-    }catch(_){}
+    }catch(e){
+      console.error('[Piper VI TTS]',vid,e);
+    }
   }
 
   if(srcMode==='auto_free'||srcMode==='webspeech_vi'){
@@ -2934,6 +3081,18 @@ async function ensureMicStream(){
   });
   return micStream;
 }
+
+function releaseMicStream(){
+  if(micStream){
+    try{
+      micStream.getTracks().forEach(t=>{try{t.stop();}catch(_){}});
+    }catch(_){}
+    micStream=null;
+    dbg('mic','Released microphone stream');
+  }
+}
+window.addEventListener('pagehide',releaseMicStream);
+window.addEventListener('beforeunload',releaseMicStream);
 
 /* ---------- Voice Memos Style Waveform (DPI-aware, reliable) ---------- */
 function clearWaveCanvas(){
@@ -3466,6 +3625,7 @@ $('go').onclick=async()=>{
     await stopSharedSR();
     window.speechSynthesis?.cancel();
     if(ctx){try{await ctx.close();}catch(_){}}
+    releaseMicStream();
     $('preloadCard').hidden=true;
     busy=false;
   }
