@@ -2238,161 +2238,98 @@ async function preloadRemainingUnits(planUnits){
   return preloaded;
 }
 
-/* ---------- Single SpeechRecognition Instance ---------- */
+/* ---------- SpeechRecognition: 1 instance MỚI cho mỗi lượt ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const MAX_SR_RESTARTS=2;
-
-const srState={
-  recog:null,
-  active:false,
-  running:false,
-  lang:'en-US',
-  onUpdate:null,
-  finalTr:'',
-  localFinal:'',
-  localInterim:'',
-  restarts:0,
-  fatalError:null,
-  endedPromise:null,
-  resolveEnded:null
-};
+const srState={cur:null};
 
 function showSrError(msg){
-  if(!msg){
-    $('srErr').hidden=true;
-    $('srErr').textContent='';
-    return;
-  }
-  console.warn('[SpeechRecognition]', msg);
+  if(!msg){$('srErr').hidden=true;$('srErr').textContent='';return;}
+  console.warn('[SpeechRecognition]',msg);
   $('srErr').textContent='SR: '+msg;
   $('srErr').hidden=false;
 }
 
-function getSharedSR(){
-  if(!SR)return null;
-  if(srState.recog)return srState.recog;
+function getSharedSR(){return !!SR;}
 
+const srJoin=s=>[s.finalTr,s.localFinal,s.localInterim].filter(Boolean).join(' ').trim();
+
+function srSpin(s){
   const r=new SR();
-  r.continuous=true;
-  r.interimResults=true;
-  r.maxAlternatives=1;
+  r.lang=s.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  s.recog=r;
 
+  r.onstart=()=>{s.running=true;s.startedAt=performance.now();};
+  r.onaudiostart=()=>{s.heardAudio=true;showSrError('');};
   r.onresult=e=>{
-    if(!srState.onUpdate)return;
+    if(s.recog!==r||!s.onUpdate)return;
+    s.quick=0;
     let f='',it='';
     for(let i=e.resultIndex;i<e.results.length;i++){
       const tr=e.results[i][0].transcript;
-      if(e.results[i].isFinal)f+=tr+' ';
-      else it+=tr;
+      if(e.results[i].isFinal)f+=tr+' ';else it+=tr;
     }
-    if(f.trim())srState.localFinal=(srState.localFinal+' '+f.trim()).trim();
-    srState.localInterim=it.trim();
-    const combined=[srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
-    srState.onUpdate(combined);
+    if(f.trim())s.localFinal=(s.localFinal+' '+f.trim()).trim();
+    s.localInterim=it.trim();
+    s.onUpdate(srJoin(s));
   };
-
-  r.onend=()=>{
-    srState.finalTr=[srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
-    srState.localFinal='';
-    srState.localInterim='';
-    srState.running=false;
-
-    if(srState.resolveEnded){
-      const res=srState.resolveEnded;
-      srState.resolveEnded=null;
-      srState.endedPromise=null;
-      res();
-    }
-
-    if(srState.active && !srState.fatalError && srState.restarts < MAX_SR_RESTARTS){
-      srState.restarts++;
-      setTimeout(()=>{
-        if(srState.active && !srState.running && !srState.fatalError){
-          try{
-            r.lang=srState.lang;
-            r.start();
-            srState.running=true;
-          }catch(err){
-            console.error('[SpeechRecognition] restart failed:', err);
-            showSrError('restart lỗi: '+(err.name||'')+' '+(err.message||err));
-            srState.active=false;
-          }
-        }
-      },180);
-    }
-  };
-
   r.onerror=ev=>{
     const code=ev.error||'unknown';
-    console.warn('[SpeechRecognition] onerror:', code, ev);
-    if(code==='aborted' && !srState.active)return;
-    if(code==='no-speech'){
-      showSrError('no-speech');
-      return;
-    }
-    srState.fatalError=code;
-    srState.active=false;
-    showSrError('lỗi '+code+' (vẫn ghi âm)');
+    console.warn('[SpeechRecognition] onerror:',s.lang,code,ev);
+    if(code==='no-speech'||code==='aborted')return;
+    s.fatal=true;s.active=false;
+    showSrError(`lỗi ${code} (${s.lang}) - vẫn ghi âm bình thường`);
   };
-
-  srState.recog=r;
-  return r;
+  r.onend=()=>{
+    if(s.recog!==r)return;
+    s.finalTr=srJoin(s);s.localFinal=s.localInterim='';
+    s.running=false;
+    if(s.ended){const f=s.ended;s.ended=null;f();}
+    if(!s.active||s.fatal)return;
+    s.quick=(performance.now()-s.startedAt<800)?s.quick+1:0;
+    if(s.quick>=4){s.fatal=true;showSrError('Web Speech tự tắt liên tục ('+s.lang+'). Kiểm tra quyền mic của trang.');return;}
+    setTimeout(()=>{if(s.active&&s.recog===r)srSpin(s);},250);
+  };
+  try{r.start();}
+  catch(err){
+    console.error('[SpeechRecognition] start failed:',err);
+    s.fatal=true;s.active=false;
+    showSrError(`start(${s.lang}) lỗi: ${err.name||''} ${err.message||err}`);
+  }
 }
 
 async function stopSharedSR(){
-  srState.active=false;
-  if(srState.running && srState.recog){
-    if(!srState.endedPromise){
-      srState.endedPromise=new Promise(r=>{
-        srState.resolveEnded=r;
-        setTimeout(()=>{
-          if(srState.resolveEnded){
-            const fn=srState.resolveEnded;
-            srState.resolveEnded=null;
-            srState.endedPromise=null;
-            srState.running=false;
-            fn();
-          }
-        },1200);
-      });
-    }
-    try{
-      srState.recog.stop();
-    }catch(err){
-      console.error('[SpeechRecognition] stop failed:', err);
-      showSrError('stop lỗi: '+(err.name||'')+' '+(err.message||err));
-    }
-    await srState.endedPromise;
+  const s=srState.cur;
+  if(!s)return '';
+  s.active=false;
+  clearTimeout(s.watch);
+  const r=s.recog;
+  if(r&&s.running){
+    await new Promise(res=>{
+      s.ended=res;
+      setTimeout(res,1500);
+      try{r.stop();}catch(_){res();}
+    });
+    s.ended=null;
   }
-  srState.onUpdate=null;
-  return [srState.finalTr,srState.localFinal,srState.localInterim].filter(Boolean).join(' ').trim();
+  const out=srJoin(s);
+  s.onUpdate=null;
+  s.recog=null;
+  try{r?.abort();}catch(_){}
+  srState.cur=null;
+  return out;
 }
 
-async function startSharedSR(langCode, onUpdate){
+async function startSharedSR(langCode,onUpdate){
   showSrError('');
-  const r=getSharedSR();
-  if(!r)return;
+  if(!SR)return;
   await stopSharedSR();
-
-  srState.lang=langCode;
-  srState.finalTr='';
-  srState.localFinal='';
-  srState.localInterim='';
-  srState.restarts=0;
-  srState.fatalError=null;
-  srState.onUpdate=onUpdate;
-  srState.active=true;
-
-  try{
-    r.lang=langCode;
-    r.start();
-    srState.running=true;
-  }catch(err){
-    console.error('[SpeechRecognition] start failed:', err);
-    showSrError('start(' + langCode + ') lỗi: ' + (err.name||'') + ' ' + (err.message||err));
-    srState.active=false;
-    srState.running=false;
-  }
+  const s={lang:langCode,onUpdate,active:true,running:false,fatal:false,finalTr:'',localFinal:'',localInterim:'',
+    quick:0,startedAt:0,heardAudio:false,ended:null,recog:null,watch:0};
+  srState.cur=s;
+  srSpin(s);
+  s.watch=setTimeout(()=>{
+    if(s.active&&!s.heardAudio)showSrError(`Web Speech (${s.lang}) chưa mở được mic. Bấm biểu tượng cạnh thanh địa chỉ, đặt Microphone = Allow (không chọn "Allow this time").`);
+  },4000);
 }
 
 /* ---------- Reuse single getUserMedia stream ---------- */
