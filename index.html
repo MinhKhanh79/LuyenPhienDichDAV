@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luyện Phiên dịch (Beta) - Open Beta 0.2</title>
+<title>Luyện Phiên dịch (Beta) - Open Beta 0.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1102,6 +1102,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
     <div class="hd-right">
       <span class="status-pill"><span class="dot" id="ttsDot"></span><span id="ttsChipTxt">TTS đang tải</span></span>
       <span class="status-pill"><span class="dot" id="whDot"></span><span id="whChipTxt">STT Online</span></span>
+      <button class="btn-theme" id="dashBtn" type="button"><span id="dashBtnLabel">Dashboard</span></button>
       <button class="btn-icon" id="settingsBtn" type="button" aria-label="Cài đặt" title="Cài đặt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
@@ -1117,8 +1118,8 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
 <!-- MÀN HÌNH 1: SETUP -->
 <section class="setup-wrap" id="setup">
   <div class="setup-head">
-    <h1>Phiên luyện dịch</h1>
-    <p>Phiên dịch nối tiếp và song song EN-VI chạy trực tuyến trên trình duyệt, không cần cài đặt local.</p>
+    <h1>Translation Session</h1>
+    <p>]By Mika</p>
   </div>
 
   <div class="setup-grid">
@@ -1351,6 +1352,7 @@ Yêu cầu:
   </div>
 </div>
 
+<script type="module" src="./dashboard.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
@@ -1493,6 +1495,7 @@ function saveOnlineSttConfig(){
 
 $('saveViUrl').onclick=()=>{
   saveOnlineSttConfig();
+  window.AppAccount?.saveSettings(collectSettingsPayload());
   segPromiseMap.clear();
   st('Đã lưu cấu hình online.');
   if(items.length)startBackgroundQueue(buildChunks());
@@ -1503,6 +1506,7 @@ $('whisperModel').addEventListener('change',saveOnlineSttConfig);
 
 async function checkWhisperHealth(){
   saveOnlineSttConfig();
+  window.AppAccount?.saveSettings(collectSettingsPayload());
   const url=$('whisperUrl').value.trim();
   const key=$('whisperKey').value.trim();
   if(url && key){
@@ -1783,7 +1787,6 @@ function buildPlan(){
 
 /* ---------- Kokoro EN in Web Worker + VI TTS ---------- */
 function wav(f32,sr){
-  // Khong tu dong nen/normalize manh de tranh meo tieng. Chi ha nhe neu vuot nguong 0.98.
   let peak=0;
   for(let i=0;i<f32.length;i++){
     const a=Math.abs(f32[i]);
@@ -1845,7 +1848,6 @@ function ensureKokoroWorker(onStatus){
         }
         if (type === 'synth') {
           if (!tts) throw new Error('Kokoro worker not initialized');
-          // Tach cau (<=220 ky tu/doan) de tranh vocal fry o cuoi doan dai, roi noi lai voi khoang nghi ngan
           const pieces = [];
           for (const sent of text.split(/(?<=[.!?;:])[ ]+/)) {
             let rest = sent.trim();
@@ -2195,7 +2197,6 @@ async function startBackgroundQueue(chunks, withPopup=false){
 
   updateProgress(`Đang tạo 0/${total} đoạn audio...`);
 
-  // Tối ưu tốc độ: tách EN (Web Worker Kokoro) và VI (Piper/WebSpeech) chạy song song
   const enTasks=tasks.filter(c=>c.lang==='en');
   const viTasks=tasks.filter(c=>c.lang!=='en');
 
@@ -2543,6 +2544,10 @@ $('go').onclick=async()=>{
   $('res').querySelectorAll('audio').forEach(a=>URL.revokeObjectURL(a.src));
   sessionRecords=[];
   units=buildPlan();
+  const dbSessionId = await window.AppAccount?.createSession({
+    mode: $('mode').value,
+    sourceText: $('src').value
+  });
   $('res').innerHTML='';
   showScreen('none');
 
@@ -2680,12 +2685,23 @@ $('go').onclick=async()=>{
         };
         sessionRecords.push(recObj);
         const cardEl=addResultItem(recObj);
+        const dbTurnPromise = window.AppAccount?.saveTurn(dbSessionId, recObj);
+        const taEdit = cardEl.querySelector('textarea.edit-tr');
+        taEdit?.addEventListener('change', async () => {
+          const tid = await dbTurnPromise;
+          if (tid) window.AppAccount?.updateTurnTranscript(tid, taEdit.value);
+        });
         transcribeWithWhisper(blob, tgtLang).then(wText=>{
           if(!wText)return;
           const ta=cardEl.querySelector('textarea.edit-tr');
           const srcBadge=cardEl.querySelector('.tr-src-tag');
           if(ta && ta.dataset.edited!=='1')ta.value=wText;
           if(srcBadge)srcBadge.textContent='Whisper Cloud';
+          dbTurnPromise?.then(tid => {
+            if (tid && (!ta || ta.dataset.edited !== '1')) {
+              window.AppAccount?.updateTurnTranscript(tid, wText, 'Whisper Cloud');
+            }
+          });
         }).catch(()=>{});
         continue;
       }
@@ -2806,6 +2822,12 @@ $('go').onclick=async()=>{
       };
       sessionRecords.push(recObj);
       const cardEl=addResultItem(recObj);
+      const dbTurnPromise = window.AppAccount?.saveTurn(dbSessionId, recObj);
+      const taEdit = cardEl.querySelector('textarea.edit-tr');
+      taEdit?.addEventListener('change', async () => {
+        const tid = await dbTurnPromise;
+        if (tid) window.AppAccount?.updateTurnTranscript(tid, taEdit.value);
+      });
 
       transcribeWithWhisper(blob, tgtLang).then(wText=>{
         if(!wText)return;
@@ -2813,6 +2835,11 @@ $('go').onclick=async()=>{
         const srcBadge=cardEl.querySelector('.tr-src-tag');
         if(ta && ta.dataset.edited!=='1')ta.value=wText;
         if(srcBadge)srcBadge.textContent='Whisper Cloud';
+        dbTurnPromise?.then(tid => {
+          if (tid && (!ta || ta.dataset.edited !== '1')) {
+            window.AppAccount?.updateTurnTranscript(tid, wText, 'Whisper Cloud');
+          }
+        });
       }).catch(()=>{
         const srcBadge=cardEl.querySelector('.tr-src-tag');
         if(srcBadge)srcBadge.textContent='Web Speech';
@@ -2825,6 +2852,16 @@ $('go').onclick=async()=>{
 
     if(sessionRecords.length>0){
       renderSummary(firstAudioWaitSec, firstAudioMode);
+      const totalSpeak = sessionRecords.reduce((s, r) => s + r.took, 0);
+      const reacts = sessionRecords.map(r => r.react).filter(x => x != null);
+      const avgReact = reacts.length ? reacts.reduce((a, b) => a + b, 0) / reacts.length : null;
+      window.AppAccount?.finalizeSession(dbSessionId, {
+        totalTurns: sessionRecords.length,
+        totalSpeakSec: totalSpeak,
+        avgReactSec: avgReact,
+        firstAudioWaitSec: firstAudioWaitSec != null ? +firstAudioWaitSec : null,
+        firstAudioMode
+      });
       showScreen('res');
     }else{
       showScreen('setup');
@@ -2935,7 +2972,60 @@ document.addEventListener('keydown',e=>{
   else if(e.code==='Space')e.stopImmediatePropagation();
 },true);
 
-autoInitTtsOnOpen();
+/* Supabase Account & Settings Sync */
+function collectSettingsPayload(){
+  return {
+    theme: document.documentElement.getAttribute('data-theme') || 'light',
+    mode: $('mode').value,
+    n_sentences: Math.max(1, Math.min(6, +$('n').value || 2)),
+    speed: +$('spd').value,
+    en_model: $('enModel').value,
+    vi_source: $('viSource').value,
+    vi_url: $('viUrl').value.trim(),
+    whisper_url: $('whisperUrl').value.trim(),
+    whisper_model: $('whisperModel').value.trim() || 'whisper-large-v3-turbo'
+  };
+}
+
+function applyRemoteSettings(s){
+  if(!s) return;
+  if(s.theme) applyTheme(s.theme);
+  if(s.mode){
+    $('mode').value = s.mode;
+    $('modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.mode===s.mode));
+  }
+  if(s.n_sentences) $('n').value = s.n_sentences;
+  if(s.speed != null){
+    $('spd').value = s.speed;
+    $('spdv').textContent = (+s.speed).toFixed(2)+'x';
+    $('spd').style.setProperty('--pct', (((+s.speed)-0.7)/(1.3-0.7)*100)+'%');
+  }
+  if(s.en_model) $('enModel').value = s.en_model;
+  if(s.vi_source) $('viSource').value = s.vi_source;
+  if(s.vi_url != null) $('viUrl').value = s.vi_url;
+  if(s.whisper_url != null) $('whisperUrl').value = s.whisper_url;
+  if(s.whisper_model) $('whisperModel').value = s.whisper_model;
+  updateSummary();
+}
+
+$('dashBtn').onclick = () => window.AppAccount?.openDashboard();
+
+['mode','n','spd','enModel','viSource','viUrl','whisperUrl','whisperModel'].forEach(id=>{
+  $(id).addEventListener('change', () => window.AppAccount?.saveSettings(collectSettingsPayload()));
+});
+$('themeSeg').querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click', () => window.AppAccount?.saveSettings(collectSettingsPayload()));
+});
+$('modeSeg').querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click', () => window.AppAccount?.saveSettings(collectSettingsPayload()));
+});
+
+(async()=>{
+  if(window.AppAccount?.ready) await window.AppAccount.ready();
+  const remoteSettings = await window.AppAccount?.loadSettings();
+  if(remoteSettings) applyRemoteSettings(remoteSettings);
+  autoInitTtsOnOpen();
+})();
 </script>
 </body>
 </html>
