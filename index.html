@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-  :root{
+:root{
   --bg:#F5F5F7;
   --surface:#FFFFFF;
   --surface-2:#FAFAFC;
@@ -1662,13 +1662,13 @@ body.auth-gate-dismissed .auth-gate.force-open{
         <div class="group-row stack">
           <span class="group-lbl">Chế độ luyện</span>
           <div class="seg full" id="modeSeg">
-            <button type="button" data-mode="exam" class="active">Thi thật</button>
+            <button type="button" data-mode="exam" class="active">Thi cuối kì</button>
             <button type="button" data-mode="chunk">Từng chunk</button>
             <button type="button" data-mode="full">Chỉ nghe Full</button>
             <button type="button" data-mode="simul">[MỚI] DỊCH NỐI TIẾP</button>
           </div>
           <select id="mode" hidden>
-            <option value="exam" selected>Thi thật</option>
+            <option value="exam" selected>Thi cuối kì</option>
             <option value="chunk">Chunk</option>
             <option value="full">Full</option>
             <option value="simul">Simultaneous</option>
@@ -1677,6 +1677,14 @@ body.auth-gate-dismissed .auth-gate.force-open{
         <div class="group-row">
           <label class="group-lbl" for="n">Số câu / chunk</label>
           <input class="ctrl-num" id="n" type="number" min="1" max="6" value="2">
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="fullListens">Số lần nghe Full (Thi cuối kì)</label>
+          <input class="ctrl-num" id="fullListens" type="number" min="0" max="5" value="1">
+        </div>
+        <div class="group-row">
+          <label class="group-lbl" for="chunkListens">Số lần nghe mỗi đoạn trước khi dịch</label>
+          <input class="ctrl-num" id="chunkListens" type="number" min="1" max="5" value="1">
         </div>
         <div class="group-row">
           <label class="group-lbl" for="spd">Tốc độ đọc</label>
@@ -2555,12 +2563,29 @@ $('viSource').addEventListener('change',()=>{
 function buildPlan(){
   const mode=$('mode').value;
   const chunks=buildChunks();
+  const fullListens=Math.max(0,Math.min(5,Number($('fullListens')?.value ?? 1)));
+  const chunkListens=Math.max(1,Math.min(5,Number($('chunkListens')?.value ?? 1)));
   if(mode==='full')return [{kind:'full',label:'Full',chunks,full:true}];
   if(mode==='simul')return [{kind:'simul',label:'Simultaneous',chunks,full:true,simul:true}];
-  if(mode==='chunk')return chunks.map((c,i)=>({kind:'chunk',label:`Chunk ${i+1}/${chunks.length}`,chunks:[c],full:false}));
-  const plan=[{kind:'full_listen',label:'Nghe Full 1 lần',chunks,full:true,listenOnly:true}];
+  if(mode==='chunk'){
+    const plan=[];
+    chunks.forEach((c,i)=>{
+      for(let k=1;k<chunkListens;k++){
+        plan.push({kind:'chunk_listen',label:`Nghe Chunk ${i+1}/${chunks.length} (lần ${k}/${chunkListens})`,chunks:[c],full:false,listenOnly:true});
+      }
+      plan.push({kind:'chunk',label:chunkListens>1?`Chunk ${i+1}/${chunks.length} (lần ${chunkListens}/${chunkListens} - dịch)`:`Chunk ${i+1}/${chunks.length}`,chunks:[c],full:false,listenOnly:false});
+    });
+    return plan;
+  }
+  const plan=[];
+  for(let k=1;k<=fullListens;k++){
+    plan.push({kind:'full_listen',label:fullListens>1?`Thi cuối kì - Nghe Full (${k}/${fullListens})`:'Thi cuối kì - Nghe Full',chunks,full:true,listenOnly:true});
+  }
   chunks.forEach((c,i)=>{
-    plan.push({kind:'chunk',label:`Chunk ${i+1}/${chunks.length}`,chunks:[c],full:false,listenOnly:false});
+    for(let k=1;k<chunkListens;k++){
+      plan.push({kind:'chunk_listen',label:`Đoạn ${i+1}/${chunks.length} - Nghe (${k}/${chunkListens})`,chunks:[c],full:false,listenOnly:true});
+    }
+    plan.push({kind:'chunk',label:chunkListens>1?`Đoạn ${i+1}/${chunks.length} - Nghe (${chunkListens}/${chunkListens}) & dịch`:`Đoạn ${i+1}/${chunks.length} - Nghe & dịch`,chunks:[c],full:false,listenOnly:false});
   });
   return plan;
 }
