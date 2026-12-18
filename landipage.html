@@ -3,235 +3,843 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Chào mừng - Luyện Phiên dịch by Mika</title>
-<meta name="description" content="Công cụ luyện phiên dịch nối tiếp Việt - Anh miễn phí ngay trên trình duyệt.">
+<title>Luyện Phiên dịch by Mika</title>
+<meta name="description" content="Đồng hành cùng sinh viên DAV qua môn Phiên dịch. Công cụ luyện phiên dịch nối tiếp Việt - Anh miễn phí ngay trên trình duyệt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230A84FF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230055B8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22translate%285%205%29%20scale%28.88%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%201a3%203%200%200%200-3%203v8a3%203%200%200%200%206%200V4a3%203%200%200%200-3-3z%22/%3E%3Cpath%20d%3D%22M19%2010v2a7%207%200%200%201-14%200v-2%22/%3E%3Cline%20x1%3D%2212%22%20y1%3D%2219%22%20x2%3D%2212%22%20y2%3D%2223%22/%3E%3Cline%20x1%3D%228%22%20y1%3D%2223%22%20x2%3D%2216%22%20y2%3D%2223%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#F5F5F7;
-    --card:#FFFFFF;
-    --fg:#1D1D1F;
-    --mut:#6E6E73;
-    --bd:rgba(0,0,0,0.08);
-    --acc:#0A84FF;
-    --acc-hover:#0071E3;
-    --shadow:0 12px 32px rgba(0,0,0,0.06),0 2px 6px rgba(0,0,0,0.03);
+:root{
+  --bg:#F5F5F7;
+  --surface:#FFFFFF;
+  --surface-2:#FAFAFC;
+  --chrome:rgba(245,245,247,0.82);
+  --fg:#1D1D1F;
+  --mut:#6E6E73;
+  --mut-2:#86868B;
+  --bd:rgba(0,0,0,0.08);
+  --bd-strong:rgba(0,0,0,0.14);
+  --acc:#0071E3;
+  --acc-2:#0A84FF;
+  --acc-hover:#0062C4;
+  --acc-soft:rgba(0,113,227,0.10);
+  --blob-1:#DCEBFF;
+  --blob-2:#0A84FF;
+  --blob-3:#EBF3FF;
+  --shadow-card:0 10px 30px rgba(0,0,0,0.07),0 2px 8px rgba(0,0,0,0.04);
+  --shadow-btn:0 8px 20px rgba(0,113,227,0.28);
+  --r-pill:999px;
+}
+
+html[data-theme="dark"]{
+  --bg:#000000;
+  --surface:#1C1C1E;
+  --surface-2:#242426;
+  --chrome:rgba(0,0,0,0.75);
+  --fg:#F5F5F7;
+  --mut:#98989D;
+  --mut-2:#6E6E73;
+  --bd:rgba(255,255,255,0.10);
+  --bd-strong:rgba(255,255,255,0.18);
+  --acc:#0A84FF;
+  --acc-2:#2997FF;
+  --acc-hover:#2997FF;
+  --acc-soft:rgba(10,132,255,0.18);
+  --blob-1:rgba(10,132,255,0.16);
+  --blob-2:#0A84FF;
+  --blob-3:rgba(255,255,255,0.05);
+  --shadow-card:0 12px 32px rgba(0,0,0,0.45),0 0 0 0.5px rgba(255,255,255,0.08);
+  --shadow-btn:0 8px 22px rgba(10,132,255,0.32);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+[hidden]{display:none!important}
+button,a{font-family:inherit}
+
+/* Header */
+.hd{
+  position:sticky;
+  top:0;
+  z-index:40;
+  height:64px;
+  background:var(--chrome);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:0.5px solid var(--bd);
+}
+.hd-inner{
+  height:100%;
+  max-width:1160px;
+  margin:0 auto;
+  padding:0 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:var(--fg);
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-0.025em;
+}
+.brand-mark{
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  background:linear-gradient(145deg,#0A84FF,#0055B8);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#FFFFFF;
+  box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35),0 4px 12px rgba(0,113,227,0.22);
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+.nav-link{
+  color:var(--mut);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:500;
+  transition:color .15s;
+}
+.nav-link:hover{color:var(--fg)}
+.nav-cta{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:36px;
+  padding:0 18px;
+  border-radius:var(--r-pill);
+  border:0;
+  background:var(--acc);
+  color:#FFFFFF;
+  font-size:13.5px;
+  font-weight:600;
+  text-decoration:none;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,113,227,0.22);
+  transition:background .15s,transform .12s;
+}
+.nav-cta:hover{background:var(--acc-hover);transform:translateY(-1px)}
+.btn-icon{
+  width:34px;
+  height:34px;
+  padding:0;
+  border-radius:50%;
+  border:0.5px solid var(--bd-strong);
+  background:var(--surface);
+  color:var(--fg);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .15s;
+}
+.btn-icon:hover{background:var(--acc-soft);color:var(--acc)}
+
+/* Hero Split Layout */
+.hero{
+  flex:1;
+  width:100%;
+  max-width:1160px;
+  margin:0 auto;
+  padding:52px 28px 64px;
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);
+  align-items:center;
+  gap:40px;
+}
+
+.hero-left{
+  position:relative;
+  z-index:2;
+}
+.author-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 12px;
+  border-radius:var(--r-pill);
+  background:var(--acc-soft);
+  color:var(--acc);
+  font-size:12.5px;
+  font-weight:600;
+  margin-bottom:18px;
+}
+.hero-title{
+  margin:0 0 16px;
+  font-size:clamp(34px,4.8vw,54px);
+  line-height:1.12;
+  font-weight:800;
+  letter-spacing:-0.035em;
+  color:var(--fg);
+}
+.hero-title .accent{
+  color:var(--acc);
+}
+.hero-slogan{
+  margin:0 0 10px;
+  font-size:17.5px;
+  line-height:1.55;
+  color:var(--fg);
+  font-weight:500;
+  max-width:500px;
+}
+.hero-desc{
+  margin:0 0 28px;
+  font-size:14.5px;
+  line-height:1.6;
+  color:var(--mut);
+  max-width:480px;
+}
+
+/* Action Controls */
+.action-stack{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-width:420px;
+}
+.action-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.btn-primary{
+  flex:1;
+  min-width:150px;
+  height:48px;
+  padding:0 22px;
+  border:0;
+  border-radius:var(--r-pill);
+  background:var(--acc);
+  color:#FFFFFF;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-decoration:none;
+  box-shadow:var(--shadow-btn);
+  transition:background .15s,transform .12s,box-shadow .15s;
+}
+.btn-primary:hover{background:var(--acc-hover);transform:translateY(-1px)}
+.btn-primary:active{transform:scale(0.98)}
+
+.btn-outline{
+  flex:1;
+  min-width:130px;
+  height:48px;
+  padding:0 20px;
+  border:1px solid var(--bd-strong);
+  border-radius:var(--r-pill);
+  background:var(--surface);
+  color:var(--fg);
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.btn-outline:hover{background:var(--surface-2);border-color:var(--acc);color:var(--acc)}
+.btn-outline:active{transform:scale(0.98)}
+
+.btn-google{
+  width:100%;
+  height:46px;
+  padding:0 18px;
+  border:1px solid var(--bd-strong);
+  border-radius:var(--r-pill);
+  background:var(--surface);
+  color:var(--fg);
+  font-size:14.5px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.btn-google:hover{background:var(--surface-2);border-color:var(--acc)}
+.btn-google:active{transform:scale(0.98)}
+
+.or-divider{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12px;
+  color:var(--mut-2);
+  margin:2px 0;
+}
+.or-divider::before,
+.or-divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--bd);
+}
+
+.guest-link{
+  align-self:flex-start;
+  background:none;
+  border:0;
+  padding:4px 0;
+  color:var(--mut);
+  font-size:13.5px;
+  font-weight:500;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+  transition:color .15s;
+}
+.guest-link:hover{color:var(--acc)}
+
+/* Social row + line (like template) */
+.social-row{
+  margin-top:36px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  max-width:420px;
+}
+.social-btn{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:1.5px solid var(--acc);
+  color:var(--acc);
+  background:transparent;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  transition:background .15s,color .15s,transform .15s;
+}
+.social-btn:hover{
+  background:var(--acc);
+  color:#FFFFFF;
+  transform:translateY(-2px);
+}
+.social-line{
+  flex:1;
+  height:1.5px;
+  background:var(--acc);
+  opacity:0.45;
+  border-radius:2px;
+}
+
+/* Right Visual: Organic Blobs + Microphone Icon + Floating Badges */
+.hero-right{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:420px;
+}
+.blob-stage{
+  position:relative;
+  width:min(440px,100%);
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.blob{
+  position:absolute;
+  border-radius:42% 58% 63% 37% / 45% 43% 57% 55%;
+  pointer-events:none;
+}
+.blob-back{
+  inset:6% 2% 4% 8%;
+  background:var(--blob-2);
+  opacity:0.92;
+  transform:rotate(14deg);
+  border-radius:55% 45% 48% 52% / 38% 56% 44% 62%;
+}
+.blob-mid{
+  inset:0% 8% 6% 2%;
+  background:var(--blob-3);
+  border:1px solid var(--bd);
+  border-radius:44% 56% 52% 48% / 52% 38% 62% 48%;
+}
+.blob-front{
+  inset:12% 14% 12% 10%;
+  background:var(--blob-1);
+  border-radius:58% 42% 40% 60% / 46% 58% 42% 54%;
+}
+
+.mic-hero{
+  position:relative;
+  z-index:2;
+  width:184px;
+  height:184px;
+  border-radius:44px;
+  background:linear-gradient(145deg,#0A84FF,#0055B8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#FFFFFF;
+  box-shadow:0 24px 48px rgba(0,85,184,0.34),inset 0 2px 0 rgba(255,255,255,0.35);
+  animation:floatMic 5s ease-in-out infinite;
+}
+@keyframes floatMic{
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-8px)}
+}
+
+.float-badge{
+  position:absolute;
+  z-index:3;
+  background:var(--surface);
+  border:0.5px solid var(--bd-strong);
+  border-radius:14px;
+  padding:10px 14px;
+  box-shadow:var(--shadow-card);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:152px;
+}
+.float-badge.top{
+  top:16%;
+  left:-6%;
+}
+.float-badge.bottom{
+  bottom:14%;
+  left:4%;
+}
+.fb-icon{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:var(--acc-soft);
+  color:var(--acc);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.fb-title{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--fg);
+  line-height:1.2;
+}
+.fb-sub{
+  font-size:11.5px;
+  color:var(--mut);
+  line-height:1.25;
+  margin-top:2px;
+}
+
+/* Status note */
+.auth-msg{
+  font-size:13px;
+  color:var(--acc);
+  min-height:18px;
+}
+
+/* Footer (giống hệt index.html) */
+.site-footer{
+  width:100%;
+  max-width:1080px;
+  margin:0 auto;
+  padding:16px 24px 36px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  font-size:12.5px;
+  color:var(--mut);
+  border-top:0.5px solid var(--bd);
+}
+.footer-top{
+  width:100%;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 18px;
+}
+.site-footer a,
+.footer-link-btn{
+  color:var(--mut);
+  text-decoration:none;
+  background:none;
+  border:0;
+  padding:0;
+  font:inherit;
+  cursor:pointer;
+  transition:color .15s;
+}
+.site-footer a:hover,
+.footer-link-btn:hover{
+  color:var(--acc);
+}
+.footer-links{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+}
+.footer-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-weight:500;
+  color:var(--acc)!important;
+}
+.footer-toggle svg{
+  transition:transform .28s cubic-bezier(.22,.8,.3,1);
+}
+.footer-toggle[aria-expanded="true"] svg{
+  transform:rotate(180deg);
+}
+.legal-more{
+  width:100%;
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  visibility:hidden;
+  transition:grid-template-rows .34s cubic-bezier(.22,.8,.3,1),opacity .26s ease,visibility 0s linear .34s;
+}
+.legal-more.open{
+  grid-template-rows:1fr;
+  opacity:1;
+  visibility:visible;
+  transition-delay:0s;
+}
+.legal-more-inner{
+  overflow:hidden;
+  min-height:0;
+}
+.legal-more-inner .footer-links{
+  padding-top:2px;
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .hero{
+    grid-template-columns:1fr;
+    padding:36px 20px 44px;
+    gap:44px;
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#000000;
-      --card:#1C1C1E;
-      --fg:#F5F5F7;
-      --mut:#98989D;
-      --bd:rgba(255,255,255,0.12);
-      --shadow:0 16px 40px rgba(0,0,0,0.45);
-    }
+  .hero-right{
+    min-height:330px;
   }
-  *{box-sizing:border-box}
-  body{
-    margin:0;
-    min-height:100vh;
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
-    background:var(--bg);
-    color:var(--fg);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
+  .blob-stage{
+    width:min(340px,92vw);
   }
-  .wrap{
-    width:100%;
-    max-width:460px;
-    background:var(--card);
-    border:1px solid var(--bd);
-    border-radius:24px;
-    padding:36px 32px;
-    box-shadow:var(--shadow);
-    text-align:center;
+  .mic-hero{
+    width:142px;
+    height:142px;
+    border-radius:34px;
   }
-  .badge{
-    display:inline-block;
-    font-size:12px;
-    font-weight:600;
-    letter-spacing:.04em;
-    text-transform:uppercase;
-    color:var(--acc);
-    background:rgba(10,132,255,0.1);
-    padding:6px 12px;
-    border-radius:999px;
-    margin-bottom:16px;
+  .mic-hero svg{
+    width:72px;
+    height:72px;
   }
-  h1{
-    margin:0 0 8px;
-    font-size:28px;
-    line-height:1.25;
-    font-weight:700;
-    letter-spacing:-0.02em;
+  .float-badge.top{
+    top:6%;
+    left:-2%;
   }
-  .sub{
-    margin:0 0 24px;
-    font-size:15px;
-    line-height:1.5;
-    color:var(--mut);
+  .float-badge.bottom{
+    bottom:4%;
+    left:0%;
   }
-  .auth-box{
-    border:1px solid var(--bd);
-    border-radius:14px;
-    padding:14px 16px;
-    margin-bottom:20px;
-    text-align:left;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-  }
-  .auth-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-  }
-  .auth-status{
-    font-size:13.5px;
-    color:var(--mut);
-  }
-  .auth-status strong{
-    color:var(--fg);
-  }
-  .name-input{
-    width:100%;
-    height:40px;
-    padding:0 12px;
-    border-radius:10px;
-    border:1px solid var(--bd);
-    background:transparent;
-    color:var(--fg);
-    font:inherit;
-    font-size:14px;
-    outline:none;
-  }
-  .name-input:focus{
-    border-color:var(--acc);
-  }
-  .btn{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    min-height:46px;
-    padding:0 20px;
-    border:0;
-    border-radius:12px;
-    font:inherit;
-    font-size:15px;
-    font-weight:600;
-    cursor:pointer;
-    transition:background .15s ease,transform .1s ease;
-    text-decoration:none;
-  }
-  .btn:active{transform:scale(0.98)}
-  .btn-primary{
-    background:var(--acc);
-    color:#FFFFFF;
-  }
-  .btn-primary:hover{background:var(--acc-hover)}
-  .btn-secondary{
-    width:auto;
-    min-height:34px;
-    padding:0 14px;
-    font-size:13px;
-    background:rgba(10,132,255,0.12);
-    color:var(--acc);
-  }
-  .btn-secondary:hover{background:rgba(10,132,255,0.18)}
-  .foot{
-    margin-top:18px;
-    font-size:12.5px;
-    color:var(--mut);
-  }
+  .nav-link{display:none}
+}
+@media(max-width:640px){
+  .hd-inner{padding:0 16px}
+  .brand{font-size:16px}
+  .site-footer{padding:14px 16px 28px}
+  .footer-links{gap:8px 12px}
+}
 </style>
 </head>
 <body>
-  <main class="wrap">
-    <span class="badge">Luyện Phiên dịch by Mika</span>
-    <h1 id="greeting">Chào mừng bạn!</h1>
-    <p class="sub">Sẵn sàng luyện phiên dịch nối tiếp Việt - Anh ngay trên trình duyệt với giọng đọc AI và lưu lịch sử luyện tập.</p>
 
-    <section class="auth-box">
-      <div class="auth-row">
-        <span class="auth-status" id="authStatus">Chưa đăng nhập tài khoản</span>
-        <button class="btn btn-secondary" id="loginBtn" type="button">Đăng nhập</button>
+<header class="hd">
+  <div class="hd-inner">
+    <a class="brand" href="./landipage.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </span>
+      <span>Luyện Phiên dịch</span>
+    </a>
+    <nav class="nav">
+      <a class="nav-link" href="./index.html">Phòng luyện</a>
+      <a class="nav-link" href="https://github.com/MinhKhanh79/LuyenPhienDichDAV" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <button class="btn-icon" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <a class="nav-cta" href="./index.html" id="navCta">Vào luyện tập</a>
+    </nav>
+  </div>
+</header>
+
+<main class="hero">
+  <section class="hero-left">
+    <div class="author-pill">Tác giả Mika · Open Beta 0.5</div>
+    <h1 class="hero-title" id="heroTitle">Chào bạn,<br><span class="accent">lần đầu đến đây?</span></h1>
+    <p class="hero-slogan">Đồng hành cùng sinh viên DAV qua môn Phiên dịch</p>
+    <p class="hero-desc">Nghe đề bằng giọng đọc AI ngay trên trình duyệt, ghi âm phản xạ, theo dõi transcript và lưu lại lịch sử luyện tập cá nhân.</p>
+
+    <div class="action-stack" id="guestActions">
+      <div class="action-row">
+        <button class="btn-primary" id="loginBtn" type="button">Đăng nhập</button>
+        <button class="btn-outline" id="signupBtn" type="button">Đăng ký</button>
       </div>
-      <input class="name-input" id="guestName" type="text" placeholder="Hoặc nhập tên hiển thị của bạn...">
-    </section>
+      <div class="or-divider">hoặc</div>
+      <button class="btn-google" id="googleBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+          <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+          <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+          <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+        </svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+      <a class="guest-link" href="./index.html">Tiếp tục không cần đăng nhập</a>
+      <div class="auth-msg" id="authMsg" aria-live="polite"></div>
+    </div>
 
-    <button class="btn btn-primary" id="startBtn" type="button">Bắt đầu luyện tập</button>
-    <p class="foot">Sau khi hoàn thành buổi luyện, hệ thống sẽ tự động đưa bạn về màn hình chính.</p>
-  </main>
+    <div class="action-stack" id="userActions" hidden>
+      <div class="action-row">
+        <a class="btn-primary" href="./index.html">Bắt đầu luyện tập</a>
+        <button class="btn-outline" id="historyBtn" type="button">Lịch sử luyện</button>
+      </div>
+      <button class="guest-link" id="logoutBtn" type="button">Đăng xuất tài khoản</button>
+    </div>
 
-  <script type="module" src="./dashboard.js"></script>
-  <script type="module">
-    const NAME_KEY = 'luyenphiendich_display_name';
-    const greetingEl = document.getElementById('greeting');
-    const authStatusEl = document.getElementById('authStatus');
-    const loginBtn = document.getElementById('loginBtn');
-    const guestNameInput = document.getElementById('guestName');
-    const startBtn = document.getElementById('startBtn');
+    <div class="social-row">
+      <a class="social-btn" href="https://www.instagram.com/b.mkhanh_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      </a>
+      <a class="social-btn" href="https://www.facebook.com/BuiMinhKhanhAksnes/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+      </a>
+      <a class="social-btn" href="https://github.com/MinhKhanh79/LuyenPhienDichDAV" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      </a>
+      <span class="social-line" aria-hidden="true"></span>
+    </div>
+  </section>
 
-    function renderName(name, isLoggedIn) {
-      const clean = (name || '').trim();
-      greetingEl.textContent = clean ? `Chào mừng, ${clean}!` : 'Chào mừng bạn!';
-      if (isLoggedIn) {
-        authStatusEl.innerHTML = `Đã đăng nhập: <strong>${clean || 'Học viên'}</strong>`;
-        loginBtn.textContent = 'Tài khoản';
-        guestNameInput.hidden = true;
-      } else {
-        authStatusEl.textContent = 'Chưa đăng nhập tài khoản';
-        loginBtn.textContent = 'Đăng nhập';
-        guestNameInput.hidden = false;
-      }
+  <section class="hero-right" aria-label="Minh họa ứng dụng">
+    <div class="blob-stage">
+      <div class="blob blob-back" aria-hidden="true"></div>
+      <div class="blob blob-mid" aria-hidden="true"></div>
+      <div class="blob blob-front" aria-hidden="true"></div>
+
+      <div class="mic-hero" aria-hidden="true">
+        <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+
+      <div class="float-badge top">
+        <div class="fb-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </div>
+        <div>
+          <div class="fb-title">EN ↔ VI</div>
+          <div class="fb-sub">Giọng đọc AI</div>
+        </div>
+      </div>
+
+      <div class="float-badge bottom">
+        <div class="fb-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div>
+          <div class="fb-title">Nối tiếp</div>
+          <div class="fb-sub">Ghi âm &amp; đo phản xạ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER (y hệt trong index.html) -->
+<footer class="site-footer">
+  <div class="footer-top">
+    <span>Luyện Phiên dịch (Beta) - Open Beta 0.5 - © 2026 Bùi Minh Khánh</span>
+    <nav class="footer-links" aria-label="Pháp lý">
+      <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/TERMS_OF_USE.md" target="_blank" rel="noopener noreferrer">Terms of Use</a>
+      <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/AUDIO_RECORDING_CONSENT.md" target="_blank" rel="noopener noreferrer">Audio Recording Consent</a>
+      <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      <button class="footer-link-btn footer-toggle" id="legalToggle" type="button" aria-expanded="false" aria-controls="legalMore"><span class="lt-txt">Xem thêm (7)</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <a href="./index.html?openConsent=1">Quyền dữ liệu</a>
+      <a href="./index.html?openDonate=1">Mời mình ly cà phê</a>
+    </nav>
+  </div>
+  <div class="legal-more" id="legalMore">
+    <div class="legal-more-inner">
+      <nav class="footer-links" aria-label="Pháp lý bổ sung">
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/ACCEPTABLE_USE_POLICY.md" target="_blank" rel="noopener noreferrer">Acceptable Use Policy</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/COPYRIGHT_AND_IP.md" target="_blank" rel="noopener noreferrer">Copyright &amp; IP Notice</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Third-Party Licenses</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/COOKIE_AND_LOCAL_STORAGE_NOTICE.md" target="_blank" rel="noopener noreferrer">Cookie &amp; Local Storage</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/DATA_RETENTION_AND_DELETION.md" target="_blank" rel="noopener noreferrer">Data Retention &amp; Deletion</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/SECURITY_POLICY.md" target="_blank" rel="noopener noreferrer">Security Policy</a>
+        <a href="https://github.com/MinhKhanh79/LuyenPhienDichDAV/blob/main/legal/EDUCATIONAL_AND_RESEARCH_DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Educational Disclaimer</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="./dashboard.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+
+/* Theme sync với index.html */
+const savedTheme = localStorage.getItem('interp_theme') || 'light';
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('interp_theme', t);
+  $('themeIcon').innerHTML = t === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+applyTheme(savedTheme);
+$('themeBtn').onclick = () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+};
+
+/* Footer collapsible */
+$('legalToggle').onclick = () => {
+  const o = $('legalMore').classList.toggle('open');
+  $('legalToggle').setAttribute('aria-expanded', String(o));
+  $('legalToggle').querySelector('.lt-txt').textContent = o
+    ? 'Thu gọn'
+    : 'Xem thêm (' + $('legalMore').querySelectorAll('a').length + ')';
+  if (o) setTimeout(() => $('legalMore').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 340);
+};
+
+/* Render trạng thái đăng nhập */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+
+function renderAuthState(profile) {
+  const isIn = !!(profile && (profile.username || profile.email || profile.id || profile.user_metadata));
+  if (isIn) {
+    const rawName = profile.username
+      || profile.user_metadata?.full_name
+      || profile.user_metadata?.name
+      || (profile.email ? profile.email.split('@')[0] : 'bạn');
+    $('heroTitle').innerHTML = `Xin chào,<br><span class="accent">${esc(rawName)}</span>`;
+    $('guestActions').hidden = true;
+    $('userActions').hidden = false;
+    $('navCta').textContent = 'Vào luyện tập';
+  } else {
+    $('heroTitle').innerHTML = 'Chào bạn,<br><span class="accent">lần đầu đến đây?</span>';
+    $('guestActions').hidden = false;
+    $('userActions').hidden = true;
+    $('navCta').textContent = 'Vào luyện tập';
+  }
+}
+
+/* Kết nối auth với dashboard.js / Supabase */
+function openAuthModal(tab) {
+  const gate = document.querySelector('.auth-gate');
+  if (gate) {
+    gate.style.display = 'flex';
+    gate.classList.remove('closing');
+    if (tab === 'signup') {
+      const btn = [...gate.querySelectorAll('button')].find(b => /đăng ký|sign up/i.test(b.textContent));
+      if (btn) btn.click();
     }
+    return;
+  }
+  window.location.href = `./index.html?openAuth=1&mode=${tab}`;
+}
 
-    const savedGuest = localStorage.getItem(NAME_KEY) || '';
-    guestNameInput.value = savedGuest;
-    renderName(savedGuest, false);
+$('loginBtn').onclick = () => openAuthModal('login');
+$('signupBtn').onclick = () => openAuthModal('signup');
 
-    guestNameInput.addEventListener('input', () => {
-      const val = guestNameInput.value.trim();
-      localStorage.setItem(NAME_KEY, val);
-      renderName(val, false);
-    });
-
-    async function syncAccount() {
-      try {
-        if (window.AppAccount?.ready) await window.AppAccount.ready;
-        const user = window.AppAccount?.getUser?.() || window.AppAccount?.user || null;
-        if (user) {
-          const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Bạn';
-          localStorage.setItem(NAME_KEY, name);
-          renderName(name, true);
-        }
-      } catch (_) {}
+/* Tiếp tục với Google (Supabase OAuth) */
+$('googleBtn').onclick = async () => {
+  $('authMsg').textContent = 'Đang chuyển sang đăng nhập Google...';
+  try {
+    if (typeof window.AppAccount?.signInWithGoogle === 'function') {
+      await window.AppAccount.signInWithGoogle();
+      return;
     }
+    const sb = window.AppAccount?.supabase || window.supabaseClient || window.supabase;
+    if (sb?.auth?.signInWithOAuth) {
+      const redirectTo = new URL('./index.html', window.location.href).href;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) throw error;
+      return;
+    }
+    $('authMsg').textContent = 'Chưa gắn hàm Google OAuth trong dashboard.js. Hãy export signInWithGoogle() hoặc expose supabase client.';
+  } catch (e) {
+    $('authMsg').textContent = 'Lỗi đăng nhập Google: ' + (e.message || e);
+  }
+};
 
-    loginBtn.addEventListener('click', () => {
-      if (typeof window.AppAccount?.openAuth === 'function') {
-        window.AppAccount.openAuth();
-      } else if (typeof window.AppAccount?.signIn === 'function') {
-        window.AppAccount.signIn();
-      } else {
-        window.location.href = './index.html?openAuth=1';
-      }
-    });
+$('historyBtn').onclick = () => window.AppAccount?.openDashboard?.();
+$('logoutBtn').onclick = async () => {
+  await window.AppAccount?.signOut?.();
+  renderAuthState(null);
+};
 
-    startBtn.addEventListener('click', () => {
-      const typed = guestNameInput.value.trim();
-      if (typed) localStorage.setItem(NAME_KEY, typed);
-      window.location.href = './index.html';
-    });
+/* Ẩn popup auth-gate mặc định của dashboard.js trên landing page để chỉ mở khi bấm nút */
+const styleHideGate = document.createElement('style');
+styleHideGate.textContent = '.auth-gate { display: none; }';
+document.head.appendChild(styleHideGate);
 
-    syncAccount();
-  </script>
+(async () => {
+  renderAuthState(null);
+  try {
+    if (window.AppAccount?.ready) await window.AppAccount.ready;
+    const profile = window.AppAccount?.getProfile?.() || window.AppAccount?.getUser?.() || null;
+    renderAuthState(profile);
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
