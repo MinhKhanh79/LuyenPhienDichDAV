@@ -2415,6 +2415,10 @@ function stopWaveform(){
 }
 
 /* ---------- Online Cloud Whisper Transcription (BYOK) ---------- */
+function whisperHint(lang){
+  const own=(typeof items!=='undefined'?items:[]).filter(x=>x.lang===lang).map(x=>x.t).join(' ');
+  return own.slice(0,600);
+}
 async function transcribeWithWhisper(blob, lang){
   const endpoint=$('whisperUrl').value.trim();
   const apiKey=$('whisperKey').value.trim();
@@ -2425,6 +2429,9 @@ async function transcribeWithWhisper(blob, lang){
   fd.append('file', blob, `turn.${ext}`);
   fd.append('model', modelName);
   fd.append('language', lang);
+  fd.append('temperature','0');
+  const hint=whisperHint(lang);
+  if(hint)fd.append('prompt',hint);
   const headers={};
   headers['Authorization']='Bearer '+apiKey;
   const resp=await fetch(endpoint,{
