@@ -2291,7 +2291,7 @@ async function preloadRemainingUnits(planUnits){
   return preloaded;
 }
 
-/* ---------- SpeechRecognition: 1 instance MỚI cho mỗi lượt ---------- */
+/* ---------- SpeechRecognition: 1 instance MOI cho moi luot ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const srState={cur:null};
 
@@ -2307,12 +2307,21 @@ function getSharedSR(){return !!SR;}
 const srJoin=s=>[s.finalTr,s.localFinal,s.localInterim].filter(Boolean).join(' ').trim();
 
 function srSpin(s){
+  if(!s.active)return;
   const r=new SR();
   r.lang=s.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
   s.recog=r;
 
-  r.onstart=()=>{s.running=true;s.startedAt=performance.now();};
-  r.onaudiostart=()=>{s.heardAudio=true;showSrError('');};
+  r.onstart=()=>{
+    s.running=true;
+    s.startedAt=performance.now();
+    console.log('[SR] start', s.lang);
+  };
+  r.onaudiostart=()=>{
+    s.heardAudio=true;
+    showSrError('');
+    console.log('[SR] audiostart', s.lang);
+  };
   r.onresult=e=>{
     if(s.recog!==r||!s.onUpdate)return;
     s.quick=0;
@@ -2323,28 +2332,38 @@ function srSpin(s){
     }
     if(f.trim())s.localFinal=(s.localFinal+' '+f.trim()).trim();
     s.localInterim=it.trim();
-    s.onUpdate(srJoin(s));
+    const joined=srJoin(s);
+    console.log('[SR] result', s.lang, { final: f.trim(), interim: it.trim(), total: joined });
+    s.onUpdate(joined);
   };
   r.onerror=ev=>{
     const code=ev.error||'unknown';
-    console.warn('[SpeechRecognition] onerror:',s.lang,code,ev);
+    console.warn('[SR] error:',s.lang,code,ev);
     if(code==='no-speech'||code==='aborted')return;
     s.fatal=true;s.active=false;
     showSrError(`lỗi ${code} (${s.lang}) - vẫn ghi âm bình thường`);
   };
   r.onend=()=>{
     if(s.recog!==r)return;
-    s.finalTr=srJoin(s);s.localFinal=s.localInterim='';
+    s.finalTr=srJoin(s);
+    s.localFinal=s.localInterim='';
     s.running=false;
+    console.log('[SR] end', s.lang, { saved: s.finalTr, active: s.active });
     if(s.ended){const f=s.ended;s.ended=null;f();}
     if(!s.active||s.fatal)return;
     s.quick=(performance.now()-s.startedAt<800)?s.quick+1:0;
-    if(s.quick>=4){s.fatal=true;showSrError('Web Speech tự tắt liên tục ('+s.lang+'). Kiểm tra quyền mic của trang.');return;}
-    setTimeout(()=>{if(s.active&&s.recog===r)srSpin(s);},250);
+    if(s.quick>=4){
+      s.fatal=true;
+      showSrError('Web Speech tự tắt liên tục ('+s.lang+'). Kiểm tra quyền mic của trang.');
+      return;
+    }
+    s.restartTimer=setTimeout(()=>{
+      if(s.active&&s.recog===r)srSpin(s);
+    },250);
   };
   try{r.start();}
   catch(err){
-    console.error('[SpeechRecognition] start failed:',err);
+    console.error('[SR] start failed:',err);
     s.fatal=true;s.active=false;
     showSrError(`start(${s.lang}) lỗi: ${err.name||''} ${err.message||err}`);
   }
@@ -2355,19 +2374,22 @@ async function stopSharedSR(){
   if(!s)return '';
   s.active=false;
   clearTimeout(s.watch);
+  clearTimeout(s.restartTimer);
   const r=s.recog;
-  if(r&&s.running){
+  if(r){
     await new Promise(res=>{
-      s.ended=res;
-      setTimeout(res,1500);
-      try{r.stop();}catch(_){res();}
+      let done=false;
+      const finish=()=>{if(done)return;done=true;res();};
+      s.ended=finish;
+      setTimeout(finish,1200);
+      try{r.stop();}catch(_){finish();}
     });
     s.ended=null;
   }
   const out=srJoin(s);
+  console.log('[SR] stopped', s.lang, { out });
   s.onUpdate=null;
   s.recog=null;
-  try{r?.abort();}catch(_){}
   srState.cur=null;
   return out;
 }
@@ -2376,12 +2398,13 @@ async function startSharedSR(langCode,onUpdate){
   showSrError('');
   if(!SR)return;
   await stopSharedSR();
+  await sleep(300); // cho Chrome nha han mic khi doi ngon ngu
   const s={lang:langCode,onUpdate,active:true,running:false,fatal:false,finalTr:'',localFinal:'',localInterim:'',
-    quick:0,startedAt:0,heardAudio:false,ended:null,recog:null,watch:0};
+    quick:0,startedAt:0,heardAudio:false,ended:null,recog:null,watch:0,restartTimer:0};
   srState.cur=s;
   srSpin(s);
   s.watch=setTimeout(()=>{
-    if(s.active&&!s.heardAudio)showSrError(`Web Speech (${s.lang}) chưa mở được mic. Bấm biểu tượng cạnh thanh địa chỉ, đặt Microphone = Allow (không chọn "Allow this time").`);
+    if(s.active&&!s.heardAudio)showSrError(`Web Speech (${s.lang}) chưa mở được mic. Bấm biểu tượng cạnh thanh địa chỉ, đặt Microphone = Allow.`);
   },4000);
 }
 
