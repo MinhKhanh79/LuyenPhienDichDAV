@@ -2398,7 +2398,7 @@ async function startSharedSR(langCode,onUpdate){
   showSrError('');
   if(!SR)return;
   await stopSharedSR();
-  await sleep(300); // cho Chrome nha han mic khi doi ngon ngu
+  await sleep(300);
   const s={lang:langCode,onUpdate,active:true,running:false,fatal:false,finalTr:'',localFinal:'',localInterim:'',
     quick:0,startedAt:0,heardAudio:false,ended:null,recog:null,watch:0,restartTimer:0};
   srState.cur=s;
