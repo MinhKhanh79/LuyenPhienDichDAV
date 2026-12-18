@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root{
   --bg:#F5F5F7;
@@ -1286,6 +1287,41 @@ body,.hd,.editor-surface,.group-card,.wave-panel,.tr-panel,.sum-cell,.acc-item,.
 /* Tôn trọng người dùng tắt hiệu ứng chuyển động */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+
+/* Flow: Consent -> UI -> bấm gì cũng mở Login (có nút X) */
+body.consent-pending .auth-gate,
+body.auth-gate-dismissed .auth-gate{
+  display:none!important;
+}
+body.auth-gate-dismissed .auth-gate.force-open{
+  display:flex!important;
+}
+.auth-gate>*{
+  position:relative;
+}
+.auth-gate-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:0.5px solid var(--bd-strong);
+  background:var(--surface);
+  color:var(--mut);
+  font-size:18px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:2;
+  transition:background .15s,color .15s;
+}
+.auth-gate-close:hover{
+  background:var(--seg-bg);
+  color:var(--fg);
 }
 
 </style>
@@ -3482,6 +3518,7 @@ function saveConsent(rec){
 let consentSession=null;
 function openConsent(mode='start'){
   if(consentSession)return consentSession.promise;
+  const isEntry=mode==='entry';
   const m=$('consentModal'),sc=$('consentScroll'),mic=$('consentMic'),sync=$('consentSync');
   const ok=$('consentOk'),no=$('consentCancel'),hint=$('consentHint');
   const labels=[mic.closest('label'),sync.closest('label')];
@@ -3505,9 +3542,14 @@ function openConsent(mode='start'){
     hint.classList.add('ok');
   };
   const check=()=>{if(!unlocked&&atBottom())unlock();};
+  const onEntryKey=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}
+    else if(e.code==='Space'&&document.activeElement!==sc){e.stopImmediatePropagation();}
+  };
   const cleanup=()=>{
     sc.removeEventListener('scroll',check);
     window.removeEventListener('resize',check);
+    window.removeEventListener('keydown',onEntryKey,true);
     mic.onchange=sync.onchange=ok.onclick=no.onclick=null;
   };
   const finish=rec=>{
@@ -3524,13 +3566,20 @@ function openConsent(mode='start'){
   hint.textContent='Cuộn tới cuối khung để mở khóa các ô chọn.';
   hint.classList.remove('ok');
   ok.textContent=mode==='review'?'Lưu lựa chọn':'Đồng ý và tiếp tục';
+  no.textContent=isEntry?'Từ chối':'Hủy';
   setLock(true);
 
   sc.addEventListener('scroll',check,{passive:true});
   window.addEventListener('resize',check);
   mic.onchange=refreshOk;
   sync.onchange=refreshOk;
-  no.onclick=()=>closeModal(m);
+  no.onclick=()=>{
+    if(isEntry){
+      window.location.href='https://www.google.com';
+      return;
+    }
+    closeModal(m);
+  };
   ok.onclick=()=>{
     if(!unlocked||!mic.checked)return;
     const rec={
@@ -3543,16 +3592,22 @@ function openConsent(mode='start'){
     };
     saveConsent(rec);
     finish(rec);
-    closeModal(m);
+    if(isEntry)UI.close(m);
+    else closeModal(m);
   };
 
   consentSession={promise};
-  openModal(m,{onClose:()=>finish(null)});
+  if(isEntry){
+    window.addEventListener('keydown',onEntryKey,true);
+    UI.open(m);
+  }else{
+    openModal(m,{onClose:()=>finish(null)});
+  }
   requestAnimationFrame(()=>{check();try{sc.focus({preventScroll:true});}catch(_){}});
   return promise;
 }
 async function requestConsent(){
-  return getSavedConsent()||await openConsent('start');
+  return getSavedConsent()||await openConsent('entry');
 }
 $('consentBtn').onclick=async()=>{
   const r=await openConsent('review');
@@ -3804,10 +3859,99 @@ $('modeSeg').querySelectorAll('button').forEach(b=>{
   b.addEventListener('click', () => window.AppAccount?.saveSettings(collectSettingsPayload()));
 });
 
+/* ---------- Guard popup Login (.auth-gate): mở UI trước, bấm gì cũng hiện Login, có dấu X ---------- */
+function getAuthGateEl(){
+  return document.querySelector('.auth-gate');
+}
+function isLoggedIn(){
+  const p=window.AppAccount?.getProfile?.();
+  return !!(p&&(p.email||p.username||p.id));
+}
+function ensureAuthGateCloseBtn(gate){
+  if(!gate||gate.dataset.closeWired==='1')return;
+  const card=gate.firstElementChild;
+  if(!card)return;
+  gate.dataset.closeWired='1';
+  if(!card.querySelector('.auth-gate-close')){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='auth-gate-close';
+    btn.setAttribute('aria-label','Đóng đăng nhập');
+    btn.title='Đóng';
+    btn.textContent='×';
+    btn.onclick=e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      gate.classList.remove('force-open');
+      document.body.classList.add('auth-gate-dismissed');
+    };
+    card.appendChild(btn);
+  }
+}
+function hideLoginPopup(){
+  const gate=getAuthGateEl();
+  if(gate){
+    ensureAuthGateCloseBtn(gate);
+    gate.classList.remove('force-open');
+  }
+  document.body.classList.add('auth-gate-dismissed');
+}
+function showLoginPopup(){
+  const gate=getAuthGateEl();
+  if(!gate)return;
+  ensureAuthGateCloseBtn(gate);
+  document.body.classList.remove('auth-gate-dismissed');
+  gate.classList.add('force-open');
+}
+
+const authObserver=new MutationObserver(()=>{
+  const gate=getAuthGateEl();
+  if(gate){
+    ensureAuthGateCloseBtn(gate);
+    if(document.body.classList.contains('consent-pending')){
+      gate.classList.remove('force-open');
+    }
+  }
+});
+authObserver.observe(document.body,{childList:true,subtree:true});
+
+function requireLoginIfNeeded(e){
+  if(document.body.classList.contains('consent-pending'))return;
+  if(isLoggedIn()){
+    document.body.classList.remove('auth-gate-dismissed');
+    return;
+  }
+  const gate=getAuthGateEl();
+  if(!gate)return;
+  // Cho phép thao tác bình thường bên trong popup login
+  if(gate.contains(e.target))return;
+  // Chặn mọi thao tác khác trên UI và bật popup login
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+  showLoginPopup();
+}
+document.addEventListener('click',requireLoginIfNeeded,true);
+
 (async()=>{
+  // 1. Nếu chưa đồng ý quyền dữ liệu: ẩn login và bật Consent đầu tiên
+  if(!getSavedConsent()){
+    document.body.classList.add('consent-pending');
+    const c=await openConsent('entry');
+    if(!c)return;
+    document.body.classList.remove('consent-pending');
+  }
+  // 2. Sau khi đồng ý: mở thẳng UI, tạm ẩn login cho tới khi người dùng bấm vào bất cứ thứ gì
+  hideLoginPopup();
+
   if(window.AppAccount?.ready) await window.AppAccount.ready();
-  const remoteSettings = await window.AppAccount?.loadSettings();
-  if(remoteSettings) applyRemoteSettings(remoteSettings);
+  if(!isLoggedIn()){
+    hideLoginPopup();
+  }else{
+    document.body.classList.remove('auth-gate-dismissed');
+    const remoteSettings = await window.AppAccount?.loadSettings();
+    if(remoteSettings) applyRemoteSettings(remoteSettings);
+  }
   autoInitTtsOnOpen();
 })();
 </script>
