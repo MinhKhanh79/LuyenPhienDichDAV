@@ -2495,26 +2495,25 @@ function whisperHint(lang){
   const own=(typeof items!=='undefined'?items:[]).filter(x=>x.lang===lang).map(x=>x.t).join(' ');
   return own.slice(0,600);
 }
-async function transcribeWithWhisper(blob, lang){
+async function transcribeWithWhisper(blob, lang, timeoutMs=45000){
   const endpoint=$('whisperUrl').value.trim();
   const apiKey=$('whisperKey').value.trim();
   const modelName=($('whisperModel').value.trim()||'whisper-large-v3-turbo');
   if(!endpoint || !apiKey)return '';
   const fd=new FormData();
-  const ext=(blob.type||'').includes('ogg')?'ogg':'webm';
+  const t=blob.type||'';
+  const ext=t.includes('mp4')?'mp4':t.includes('ogg')?'ogg':'webm';
   fd.append('file', blob, `turn.${ext}`);
   fd.append('model', modelName);
   fd.append('language', lang);
-  fd.append('temperature','0');
-  const hint=whisperHint(lang);
-  if(hint)fd.append('prompt',hint);
+  fd.append('response_format', 'json');
   const headers={};
   headers['Authorization']='Bearer '+apiKey;
   const resp=await fetch(endpoint,{
     method:'POST',
     headers,
     body:fd,
-    signal:AbortSignal.timeout(45000)
+    signal:AbortSignal.timeout(timeoutMs)
   });
   if(!resp.ok)throw new Error('HTTP '+resp.status);
   const data=await resp.json();
@@ -2585,6 +2584,7 @@ $('go').onclick=async()=>{
   }
 
   let ctx=null;
+  let activeWhisperTick=0;
   try{
     const preloaded=await preloadRemainingUnits(units);
     if(stop){
@@ -2622,16 +2622,17 @@ $('go').onclick=async()=>{
         const rec=new MediaRecorder(stream);
         const parts=[];
         rec.ondataavailable=e=>{if(e.data&&e.data.size>0)parts.push(e.data)};
-        rec.start();
+        rec.start(1000);
         startWaveform(an, buf);
 
         let latestLive='';
+        let finishDone=false,whisperBusy=false,whisperLiveText='';
         if(SR){
           getSharedSR();
           const srLang=tgtLang==='en'?'en-US':'vi-VN';
           await startSharedSR(srLang, txt=>{
             latestLive=txt;
-            $('liveTr').textContent=txt||'Đang nghe từ micro...';
+            if(!whisperLiveText)$('liveTr').textContent=txt||'Đang nghe từ micro...';
           });
         }
 
@@ -2644,9 +2645,24 @@ $('go').onclick=async()=>{
           for(const b of buf)m=Math.max(m,Math.abs(b-128));
           if(react==null&&m>12)react=(performance.now()-t0)/1000;
         },100);
+        const liveWhisperTick=setInterval(async()=>{
+          if(finishDone||stop||whisperBusy||!parts.length)return;
+          if(!$('whisperUrl').value.trim()||!$('whisperKey').value.trim())return;
+          const tmpBlob=new Blob(parts,{type:parts[0]?.type||rec.mimeType||'audio/webm'});
+          if(tmpBlob.size<1000)return;
+          whisperBusy=true;
+          try{
+            const txt=await transcribeWithWhisper(tmpBlob,tgtLang,10000);
+            if(txt&&!finishDone&&!stop){
+              whisperLiveText=txt;
+              $('liveTr').textContent=txt;
+            }
+          }catch(_){}
+          finally{whisperBusy=false;}
+        },3000);
+        activeWhisperTick=liveWhisperTick;
 
         $('done').disabled=false;
-        let finishDone=false;
         const donePromise=new Promise(r=>{finishSpeak=()=>{finishDone=true;haltAudio?.();window.speechSynthesis?.cancel();r();};});
 
         (async()=>{
@@ -2677,9 +2693,12 @@ $('go').onclick=async()=>{
         })();
 
         await donePromise;
+        finishDone=true;
         finishSpeak=null;
         $('done').disabled=true;
         clearInterval(speakTick);
+        clearInterval(liveWhisperTick);
+        activeWhisperTick=0;
         stopWaveform();
 
         const took=(performance.now()-t0)/1000;
@@ -2692,7 +2711,8 @@ $('go').onclick=async()=>{
         ctx=null;
 
         const blob=new Blob(parts,{type:rec.mimeType||'audio/webm'});
-        const wsTranscript=(stoppedText||latestLive||'').trim();
+        const wsTranscript=(stoppedText||latestLive||whisperLiveText||'').trim();
+        const initSource=(!(stoppedText||latestLive)&&whisperLiveText)?'Whisper Cloud':'Web Speech';
         const recObj={
           idx:sessionRecords.length+1,
           label:u.label,
@@ -2704,7 +2724,7 @@ $('go').onclick=async()=>{
           blob,
           viFallback,
           liveTranscript:wsTranscript,
-          source:'Web Speech'
+          source:initSource
         };
         sessionRecords.push(recObj);
         const cardEl=addResultItem(recObj);
@@ -2788,17 +2808,18 @@ $('go').onclick=async()=>{
       const rec=new MediaRecorder(stream);
       const parts=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size>0)parts.push(e.data)};
-      rec.start();
+      rec.start(1000);
 
       startWaveform(an, buf);
 
       let latestLive='';
+      let finishDone=false,whisperBusy=false,whisperLiveText='';
       if(SR){
         getSharedSR();
         const srLang=tgtLang==='en'?'en-US':'vi-VN';
         await startSharedSR(srLang, txt=>{
           latestLive=txt;
-          $('liveTr').textContent=txt||'Đang nghe từ micro...';
+          if(!whisperLiveText)$('liveTr').textContent=txt||'Đang nghe từ micro...';
         });
       }
 
@@ -2811,12 +2832,31 @@ $('go').onclick=async()=>{
         for(const b of buf)m=Math.max(m,Math.abs(b-128));
         if(react==null&&m>12)react=(performance.now()-t0)/1000;
       },100);
+      const liveWhisperTick=setInterval(async()=>{
+        if(finishDone||stop||whisperBusy||!parts.length)return;
+        if(!$('whisperUrl').value.trim()||!$('whisperKey').value.trim())return;
+        const tmpBlob=new Blob(parts,{type:parts[0]?.type||rec.mimeType||'audio/webm'});
+        if(tmpBlob.size<1000)return;
+        whisperBusy=true;
+        try{
+          const txt=await transcribeWithWhisper(tmpBlob,tgtLang,10000);
+          if(txt&&!finishDone&&!stop){
+            whisperLiveText=txt;
+            $('liveTr').textContent=txt;
+          }
+        }catch(_){}
+        finally{whisperBusy=false;}
+      },3000);
+      activeWhisperTick=liveWhisperTick;
 
       $('done').disabled=false;
-      await new Promise(r=>{finishSpeak=r;});
+      await new Promise(r=>{finishSpeak=()=>{finishDone=true;r();};});
+      finishDone=true;
       finishSpeak=null;
       $('done').disabled=true;
       clearInterval(speakTick);
+      clearInterval(liveWhisperTick);
+      activeWhisperTick=0;
       stopWaveform();
 
       const took=(performance.now()-t0)/1000;
@@ -2829,7 +2869,8 @@ $('go').onclick=async()=>{
       ctx=null;
 
       const blob=new Blob(parts,{type:rec.mimeType||'audio/webm'});
-      const wsTranscript=(stoppedText||latestLive||'').trim();
+      const wsTranscript=(stoppedText||latestLive||whisperLiveText||'').trim();
+      const initSource=(!(stoppedText||latestLive)&&whisperLiveText)?'Whisper Cloud':'Web Speech';
       const recObj={
         idx:sessionRecords.length+1,
         label:u.label,
@@ -2841,7 +2882,7 @@ $('go').onclick=async()=>{
         blob,
         viFallback,
         liveTranscript:wsTranscript,
-        source:'Web Speech'
+        source:initSource
       };
       sessionRecords.push(recObj);
       const cardEl=addResultItem(recObj);
@@ -2865,7 +2906,7 @@ $('go').onclick=async()=>{
         });
       }).catch(()=>{
         const srcBadge=cardEl.querySelector('.tr-src-tag');
-        if(srcBadge)srcBadge.textContent='Web Speech';
+        if(srcBadge)srcBadge.textContent=initSource;
       });
 
       if(!stop && uIndex<units.length-1){
@@ -2894,6 +2935,7 @@ $('go').onclick=async()=>{
     showBanner('Lỗi buổi luyện: '+e.message);
     showScreen('setup');
   }finally{
+    if(activeWhisperTick){clearInterval(activeWhisperTick);activeWhisperTick=0;}
     stopWaveform();
     await stopSharedSR();
     window.speechSynthesis?.cancel();
