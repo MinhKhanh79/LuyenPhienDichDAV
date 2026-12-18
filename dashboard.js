@@ -509,6 +509,17 @@ window.AppAccount = {
   ready: () => readyPromise,
   getUser: () => currentUser,
   getProfile: () => currentProfile,
+  supabase: sb,
+  signInWithGoogle: async () => {
+    const redirectTo = 'https://luyenphiendichdav.minhkhanh-personal.workers.dev/app.html';
+    // Nếu muốn đăng nhập xong quay lại trang chủ hiện "Xin chào, [tên]" thì đổi thành:
+    // const redirectTo = 'https://luyenphiendichdav.minhkhanh-personal.workers.dev/';
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo }
+    });
+    if (error) throw error;
+  },
   signOut: async () => { await sb.auth.signOut(); },
   openDashboard: async () => {
     if (!currentUser) { updateAuthUI(); return; }
