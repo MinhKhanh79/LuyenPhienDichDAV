@@ -24,6 +24,12 @@ const MODE_LABEL = {
   simul: 'Simultaneous'
 };
 
+const UIo = () => window.UI;
+const openEl = el => UIo() ? UIo().open(el) : (el.hidden = false);
+const closeEl = el => UIo() ? UIo().close(el) : (el.hidden = true, Promise.resolve());
+const askConfirm = async opts => UIo() ? UIo().confirm(opts) : window.confirm(opts.message || opts.title);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 let currentUser = null;
 let currentProfile = null;
 let saveSettingsTimer = 0;
@@ -92,7 +98,21 @@ function injectStyles() {
     .dash-turn-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
     .dash-turn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     @media(max-width:700px){.dash-turn-grid{grid-template-columns:1fr}}
-    .dash-empty{text-align:center;color:var(--mut);font-size:14px;padding:28px 0}
+    .dash-empty{text-align:center;color:var(--mut);font-size:14px;padding:28px 0;animation:fadeIn .3s ease backwards}
+    .dash-kpi-item{animation:riseIn .45s var(--ease-out) backwards;transition:transform .2s var(--ease-out),border-color .2s}
+    .dash-kpi-item:hover{transform:translateY(-2px);border-color:var(--bd-strong)}
+    .dash-kpi-item:nth-child(2){animation-delay:.05s}
+    .dash-kpi-item:nth-child(3){animation-delay:.1s}
+    .dash-kpi-item:nth-child(4){animation-delay:.15s}
+    .dash-sess{transition:border-color .2s,box-shadow .2s}
+    .dash-sess:hover{border-color:var(--bd-strong)}
+    .dash-sess[open]{box-shadow:var(--shadow-card)}
+    .dash-sess summary{transition:background .15s}
+    .dash-sess summary:hover{background:var(--seg-bg)}
+    @keyframes itemOut{to{opacity:0;transform:translateX(14px) scale(.98)}}
+    .dash-sess.removing,.dash-turn.removing{animation:itemOut .24s ease forwards;pointer-events:none}
+    #loginForm:not([hidden]),#signupForm:not([hidden]),#authMsg:not([hidden]){animation:riseIn .32s var(--ease-out) backwards}
+    .auth-card .btn-primary:disabled{opacity:.55}
   `;
   document.head.appendChild(style);
 }
@@ -157,7 +177,6 @@ function injectModals() {
           <div class="dash-user" id="dashUserInfo">Đang tải...</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn-quiet" id="dashLogout" type="button" style="color:var(--err)">Đăng xuất</button>
           <button class="btn-quiet" id="dashClose" type="button">Đóng</button>
         </div>
       </div>
@@ -256,18 +275,15 @@ function injectModals() {
   };
 
   // Dashboard actions
-  document.getElementById('dashClose').onclick = () => { dashEl.hidden = true; };
-  dashEl.addEventListener('click', e => { if (e.target === dashEl) dashEl.hidden = true; });
+  const closeDash = () => closeEl(dashEl);
+  document.getElementById('dashClose').onclick = closeDash;
+  dashEl.addEventListener('click', e => { if (e.target === dashEl) closeDash(); });
   document.getElementById('dashRefresh').onclick = () => loadAndRenderDashboard();
   document.getElementById('dashModeFilter').onchange = () => renderFilteredSessions();
   document.getElementById('dashSearch').oninput = () => renderFilteredSessions();
-  document.getElementById('dashLogout').onclick = async () => {
-    await sb.auth.signOut();
-    dashEl.hidden = true;
-  };
   document.addEventListener('keydown', e => {
     if (dashEl.hidden) return;
-    if (e.key === 'Escape') { e.stopImmediatePropagation(); dashEl.hidden = true; }
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeDash(); }
     else if (e.code === 'Space') { e.stopImmediatePropagation(); }
   }, true);
 }
@@ -291,12 +307,16 @@ function updateAuthUI() {
   const gate = document.getElementById('authGate');
   if (!gate) return;
   if (currentUser) {
-    gate.hidden = true;
+    closeEl(gate);
     document.body.style.overflow = '';
     if (readyResolve) { readyResolve(currentUser); readyResolve = null; }
   } else {
-    gate.hidden = false;
+    openEl(gate);
     document.body.style.overflow = 'hidden';
+    const dm = document.getElementById('dashboardModal');
+    if (dm && !dm.hidden) closeEl(dm);
+    const label = document.getElementById('dashBtnLabel');
+    if (label) label.textContent = 'Tài khoản';
   }
 }
 
@@ -414,10 +434,18 @@ function renderFilteredSessions() {
     btn.onclick = async e => {
       e.preventDefault();
       e.stopPropagation();
-      if (!confirm('Xóa toàn bộ buổi luyện này?')) return;
+      const ok = await askConfirm({
+        title: 'Xóa buổi luyện?',
+        message: 'Toàn bộ các lượt dịch trong buổi này sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+        confirmText: 'Xóa buổi', danger: true
+      });
+      if (!ok) return;
       const id = btn.dataset.delSess;
-      await sb.from('practice_sessions').delete().eq('id', id);
-      cachedSessions = cachedSessions.filter(s => s.id !== id);
+      const { error } = await sb.from('practice_sessions').delete().eq('id', id);
+      if (error) { btn.textContent = 'Lỗi'; return; }
+      const row = btn.closest('.dash-sess');
+      if (row) { row.classList.add('removing'); await sleep(240); }
+      cachedSessions = cachedSessions.filter(s => String(s.id) !== String(id));
       renderKpi(cachedSessions);
       renderFilteredSessions();
     };
@@ -425,10 +453,21 @@ function renderFilteredSessions() {
 
   listEl.querySelectorAll('[data-del-turn]').forEach(btn => {
     btn.onclick = async () => {
-      if (!confirm('Xóa lượt dịch này?')) return;
+      const ok = await askConfirm({
+        title: 'Xóa lượt dịch?',
+        message: 'Lượt dịch này sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+        confirmText: 'Xóa lượt', danger: true
+      });
+      if (!ok) return;
       const id = btn.dataset.delTurn;
-      await sb.from('practice_turns').delete().eq('id', id);
-      await loadAndRenderDashboard();
+      const { error } = await sb.from('practice_turns').delete().eq('id', id);
+      if (error) { btn.textContent = 'Lỗi'; return; }
+      const row = btn.closest('.dash-turn');
+      if (row) { row.classList.add('removing'); await sleep(240); row.remove(); }
+      cachedSessions.forEach(s => {
+        s.practice_turns = s.practice_turns.filter(t => String(t.id) !== String(id));
+      });
+      renderKpi(cachedSessions);
     };
   });
 
@@ -469,9 +508,11 @@ init();
 window.AppAccount = {
   ready: () => readyPromise,
   getUser: () => currentUser,
+  getProfile: () => currentProfile,
+  signOut: async () => { await sb.auth.signOut(); },
   openDashboard: async () => {
     if (!currentUser) { updateAuthUI(); return; }
-    document.getElementById('dashboardModal').hidden = false;
+    openEl(document.getElementById('dashboardModal'));
     await loadAndRenderDashboard();
   },
   loadSettings: async () => {
