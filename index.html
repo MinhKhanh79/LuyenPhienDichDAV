@@ -2738,7 +2738,7 @@ window.fetch=function(input,init){
   const mapped=mapPiperUrlToR2(rawUrl);
   if(mapped){
     dbg('tts-vi','Redirecting Piper fetch to R2:',mapped);
-    return _origFetch(mapped,{mode:'cors',cache:'force-cache'});
+    return _origFetch(mapped,{mode:'cors',cache:'no-cache'});
   }
   return _origFetch(input,init);
 };
@@ -2757,7 +2757,7 @@ async function fetchR2FileWithProgress(url,label,onStatus){
     }catch(_){}
   }
   dbg('tts-vi','Fetching from R2:',url);
-  const resp=await _origFetch(url,{mode:'cors',cache:'force-cache'});
+  const resp=await _origFetch(url,{mode:'cors',cache:'no-cache'});
   if(!resp.ok)throw new Error(`${label} HTTP ${resp.status} (${url})`);
   const total=+(resp.headers.get('content-length')||0);
   let blob;
