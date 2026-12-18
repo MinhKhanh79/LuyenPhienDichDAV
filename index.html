@@ -1709,8 +1709,7 @@ body.auth-gate-dismissed .auth-gate.force-open{
           <label class="group-lbl" for="viSource">Nguồn VI</label>
           <div class="group-right">
             <select class="ctrl-select" id="viSource">
-              <option value="auto_free">Tự động (R2 Thiên Tâm)</option>
-              <option value="piper_vais">Piper Thiên Tâm (R2)</option>
+              <option value="auto_free">Tự động (đang tải từ R2...)</option>
               <option value="webspeech_vi">Web Speech</option>
               <option value="none">Chỉ chữ</option>
             </select>
@@ -1969,11 +1968,100 @@ const $=id=>document.getElementById(id);
 const VI=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
 const EN_MODELS=['af_heart','am_michael','bf_emma'];
 const VI_R2_BASE='https://pub-10e7d5d050bc4ace8d1c2661a4d0049f.r2.dev';
-const VI_R2_VOICE_ID='vi_VN-vais1000-medium';
-const VI_R2_ONNX_URL=VI_R2_BASE+'/thientam.onnx';
-const VI_R2_JSON_URL=VI_R2_BASE+'/thientam.onnx.json';
-const VI_FREE_VOICES=[VI_R2_VOICE_ID];
 const CACHE_NAME='interp-trainer-audio-v2';
+let r2Voices=[];
+const r2VoiceMap=new Map();
+let activeR2VoiceId=null;
+let _r2DiscoverP=null;
+
+function prettifyVoiceLabel(id){
+  return String(id||'')
+    .replace(/\.onnx$/i,'')
+    .replace(/[-_]+/g,' ')
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function populateViSourceSelect(){
+  const sel=$('viSource');
+  if(!sel)return;
+  const prev=sel.value;
+  sel.innerHTML='';
+  const autoOpt=document.createElement('option');
+  autoOpt.value='auto_free';
+  autoOpt.textContent=r2Voices.length?`Tự động (R2 - ${r2Voices.length} giọng)`:'Tự động (R2 / Web Speech)';
+  sel.appendChild(autoOpt);
+  for(const v of r2Voices){
+    const opt=document.createElement('option');
+    opt.value=`r2:${v.id}`;
+    opt.textContent=`${v.label} (R2)`;
+    sel.appendChild(opt);
+  }
+  const wsOpt=document.createElement('option');
+  wsOpt.value='webspeech_vi';
+  wsOpt.textContent='Web Speech';
+  sel.appendChild(wsOpt);
+  const noneOpt=document.createElement('option');
+  noneOpt.value='none';
+  noneOpt.textContent='Chỉ chữ';
+  sel.appendChild(noneOpt);
+  if([...sel.options].some(o=>o.value===prev))sel.value=prev;
+  else sel.value='auto_free';
+}
+
+async function discoverR2Voices(){
+  if(_r2DiscoverP)return _r2DiscoverP;
+  _r2DiscoverP=(async()=>{
+    const found=[];
+    try{
+      const r=await _origFetch(`${VI_R2_BASE}/voices.json`,{mode:'cors',cache:'no-cache'});
+      if(r.ok){
+        const data=await r.json();
+        const list=Array.isArray(data)?data:(Array.isArray(data.voices)?data.voices:[]);
+        for(const item of list){
+          if(!item)continue;
+          const id=typeof item==='string'?item:(item.id||item.name);
+          if(!id)continue;
+          const onnxUrl=(typeof item==='object'&&item.onnx)?item.onnx:`${VI_R2_BASE}/${id}.onnx`;
+          const jsonUrl=(typeof item==='object'&&item.json)?item.json:`${onnxUrl}.json`;
+          found.push({
+            id,
+            label:(typeof item==='object'&&item.label)?item.label:prettifyVoiceLabel(id),
+            onnxUrl,
+            jsonUrl
+          });
+        }
+      }
+    }catch(_){}
+    if(!found.length){
+      try{
+        const r=await _origFetch(`${VI_R2_BASE}/?list-type=2`,{mode:'cors',cache:'no-cache'});
+        if(r.ok){
+          const xmlText=await r.text();
+          const doc=new DOMParser().parseFromString(xmlText,'application/xml');
+          const keys=[...doc.querySelectorAll('Key')].map(el=>el.textContent.trim());
+          const jsonSet=new Set(keys.filter(k=>k.endsWith('.onnx.json')));
+          for(const k of keys){
+            if(!k.endsWith('.onnx'))continue;
+            if(!jsonSet.has(`${k}.json`))continue;
+            const id=k.replace(/\.onnx$/i,'');
+            found.push({
+              id,
+              label:prettifyVoiceLabel(id),
+              onnxUrl:`${VI_R2_BASE}/${k}`,
+              jsonUrl:`${VI_R2_BASE}/${k}.json`
+            });
+          }
+        }
+      }catch(_){}
+    }
+    r2Voices=found;
+    r2VoiceMap.clear();
+    for(const v of found)r2VoiceMap.set(v.id,v);
+    populateViSourceSelect();
+    return found;
+  })();
+  return _r2DiscoverP;
+}
 
 let items=[],units=[],kok=null,vits=null,vitsP=null,stop=false,isManualParse=false;
 let kokDevice='wasm';
@@ -2766,8 +2854,10 @@ let _r2OnnxBlobP=null,_r2JsonBlobP=null;
 function mapPiperUrlToR2(url){
   if(typeof url!=='string')return null;
   if(!url.includes('piper-voices')&&!url.includes('vi_VN-'))return null;
-  if(url.endsWith('.onnx.json'))return VI_R2_JSON_URL;
-  if(url.endsWith('.onnx'))return VI_R2_ONNX_URL;
+  const target=r2VoiceMap.get(activeR2VoiceId)||r2Voices[0];
+  if(!target)return null;
+  if(url.endsWith('.onnx.json'))return target.jsonUrl;
+  if(url.endsWith('.onnx'))return target.onnxUrl;
   return null;
 }
 
@@ -2853,26 +2943,29 @@ async function storeVoiceInOpfs(voiceId,onnxBlob,jsonBlob){
 }
 
 function downloadVoice(id,onStatus){
-  if(!voiceP.has(id)){
+  const voice=r2VoiceMap.get(id)||r2Voices[0];
+  if(!voice)return Promise.reject(new Error('Không tìm thấy giọng đọc nào trên R2.'));
+  activeR2VoiceId=voice.id;
+  if(!voiceP.has(voice.id)){
     const t0=performance.now();
-    dbg('tts-vi','Downloading R2 voice for',id);
+    dbg('tts-vi','Downloading R2 voice for',voice.id);
     const task=(async()=>{
-      if(!_r2OnnxBlobP)_r2OnnxBlobP=fetchR2FileWithProgress(VI_R2_ONNX_URL,'thientam.onnx',onStatus);
-      if(!_r2JsonBlobP)_r2JsonBlobP=fetchR2FileWithProgress(VI_R2_JSON_URL,'thientam.onnx.json',null);
-      const [onnxBlob,jsonBlob]=await Promise.all([_r2OnnxBlobP,_r2JsonBlobP]);
-      await storeVoiceInOpfs(id,onnxBlob,jsonBlob);
-      downloadedVoices.add(id);
-      dbg('tts-vi','R2 voice ready ok',id);
-      logTime(`download R2 VI voice ${id}`,t0);
+      const [onnxBlob,jsonBlob]=await Promise.all([
+        fetchR2FileWithProgress(voice.onnxUrl,`${voice.id}.onnx`,onStatus),
+        fetchR2FileWithProgress(voice.jsonUrl,`${voice.id}.onnx.json`,null)
+      ]);
+      await storeVoiceInOpfs(voice.id,onnxBlob,jsonBlob);
+      downloadedVoices.add(voice.id);
+      dbg('tts-vi','R2 voice ready ok',voice.id);
+      logTime(`download R2 VI voice ${voice.id}`,t0);
     })().catch(e=>{
-      console.error('[VITS R2 download]',id,e);
-      _r2OnnxBlobP=null;_r2JsonBlobP=null;
-      voiceP.delete(id);
+      console.error('[VITS R2 download]',voice.id,e);
+      voiceP.delete(voice.id);
       throw e;
     });
-    voiceP.set(id,task);
+    voiceP.set(voice.id,task);
   }
-  return voiceP.get(id);
+  return voiceP.get(voice.id);
 }
 
 async function requestMicPermissionOnOpen(){
@@ -2889,10 +2982,13 @@ async function requestMicPermissionOnOpen(){
 async function autoInitTtsOnOpen(){
   checkWhisperHealth();
   st('Đang tải model TTS...', {loading:true, pct:20});
+  await discoverR2Voices();
   const src=$('viSource').value;
   const vi=(async()=>{
+    if(!r2Voices.length)return;
     if(!await ensureVitsLoaded())return;
-    await downloadVoice(src==='piper_25h'?VI_FREE_VOICES[1]:VI_FREE_VOICES[0]);
+    const targetId=src.startsWith('r2:')?src.slice(3):r2Voices[0].id;
+    await downloadVoice(targetId);
   })().catch(()=>{});
   const en=ensureKokoroWorker().catch(()=>null);
   await Promise.all([en,vi]);
@@ -2978,9 +3074,12 @@ async function prepareViAudio(text,onStatus){
     }
   }
 
-  const piperOrder=srcMode==='piper_vais'?['vi_VN-vais1000-medium']
-    :srcMode==='piper_25h'?['vi_VN-25hours_single-low']
-    :srcMode==='auto_free'?VI_FREE_VOICES:[];
+  await discoverR2Voices();
+  const piperOrder=srcMode.startsWith('r2:')
+    ?[srcMode.slice(3)]
+    :srcMode==='auto_free'
+      ?r2Voices.map(v=>v.id)
+      :[];
 
   for(const vid of piperOrder){
     try{
@@ -3876,6 +3975,7 @@ $('go').onclick=async()=>{
         firstAudioMode
       });
       showScreen('res');
+      scheduleAutoHome(5);
     }else{
       showScreen('setup');
       st(stop?'Đã dừng trước lượt dịch đầu tiên.':'Hoàn tất phần nghe.');
@@ -3908,7 +4008,45 @@ $('cancelLoad').onclick=async()=>{
   stop=true;$('preloadMsg').textContent='Đang hủy...';
 };
 $('done').onclick=()=>finishSpeak?.();
+let autoHomeTimer=0;
+function cancelAutoHome(){
+  if(autoHomeTimer){clearInterval(autoHomeTimer);autoHomeTimer=0;}
+  const el=$('autoHomeNote');
+  if(el)el.remove();
+}
+function scheduleAutoHome(sec=5){
+  cancelAutoHome();
+  let left=sec;
+  const hd=document.querySelector('#resScreen .res-hd');
+  if(hd){
+    const note=document.createElement('span');
+    note.id='autoHomeNote';
+    note.style.cssText='font-size:13px;color:var(--mut);margin-left:auto;margin-right:10px;';
+    note.textContent=`Tự về màn hình chính sau ${left}s`;
+    const stayBtn=document.createElement('button');
+    stayBtn.type='button';
+    stayBtn.className='btn-quiet';
+    stayBtn.style.marginLeft='8px';
+    stayBtn.textContent='Ở lại';
+    stayBtn.onclick=cancelAutoHome;
+    note.appendChild(stayBtn);
+    hd.insertBefore(note,$('backSetup'));
+  }
+  autoHomeTimer=setInterval(()=>{
+    left--;
+    const note=$('autoHomeNote');
+    if(left<=0){
+      cancelAutoHome();
+      showScreen('setup');
+      st('Đã hoàn thành buổi luyện và quay về màn hình chính.');
+      return;
+    }
+    if(note&&note.firstChild)note.firstChild.textContent=`Tự về màn hình chính sau ${left}s`;
+  },1000);
+}
+
 $('backSetup').onclick=async()=>{
+  cancelAutoHome();
   if(!await UI.confirm({title:'Về màn hình Setup?',message:'Bản ghi âm của buổi này sẽ không xem lại hoặc tải lại được nữa. Transcript đã lưu vẫn có trong lịch sử luyện.',confirmText:'Về Setup',cancelText:'Ở lại'}))return;
   showScreen('setup');
   st('Đã quay lại Setup.');
