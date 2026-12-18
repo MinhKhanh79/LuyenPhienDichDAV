@@ -321,7 +321,7 @@ button,a{font-family:inherit}
 }
 .guest-link:hover{color:var(--acc)}
 
-/* Social row + line (like template) */
+/* Social row + line */
 .social-row{
   margin-top:36px;
   display:flex;
@@ -466,7 +466,7 @@ button,a{font-family:inherit}
   min-height:18px;
 }
 
-/* Footer (giống hệt index.html) */
+/* Footer */
 .site-footer{
   width:100%;
   max-width:1080px;
@@ -582,6 +582,217 @@ button,a{font-family:inherit}
   .site-footer{padding:14px 16px 28px}
   .footer-links{gap:8px 12px}
 }
+
+/* ===== Auth Modal - Aura Style ===== */
+.auth-gate{
+  position:fixed!important;
+  inset:0!important;
+  z-index:100!important;
+  background:rgba(15,23,42,0.38)!important;
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:20px!important;
+}
+
+.auth-gate > div{
+  position:relative!important;
+  width:100%!important;
+  max-width:400px!important;
+  padding:34px 28px 28px!important;
+  border-radius:24px!important;
+  background-color:var(--surface)!important;
+  background-image:
+    linear-gradient(to bottom, rgba(0,113,227,0.10) 0%, rgba(255,255,255,0) 42%),
+    linear-gradient(to right, rgba(0,113,227,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,113,227,0.06) 1px, transparent 1px)!important;
+  background-size:100% 100%, 28px 28px, 28px 28px!important;
+  background-position:top center, top center, top center!important;
+  background-repeat:no-repeat, repeat, repeat!important;
+  border:1px solid var(--bd)!important;
+  box-shadow:0 24px 60px rgba(0,0,0,0.16), 0 4px 14px rgba(0,0,0,0.05)!important;
+  color:var(--fg)!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",sans-serif!important;
+  overflow:hidden!important;
+  animation:authCardIn .24s cubic-bezier(.22,.8,.3,1);
+}
+
+html[data-theme="dark"] .auth-gate > div{
+  background-image:
+    linear-gradient(to bottom, rgba(10,132,255,0.18) 0%, rgba(28,28,30,0) 44%),
+    linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)!important;
+  box-shadow:0 28px 64px rgba(0,0,0,0.6), 0 0 0 0.5px rgba(255,255,255,0.1)!important;
+}
+
+@keyframes authCardIn{
+  from{opacity:0;transform:translateY(14px) scale(0.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.aura-close{
+  position:absolute;
+  top:14px;
+  right:14px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  border:0;
+  background:rgba(128,128,128,0.12);
+  color:var(--mut);
+  font-size:18px;
+  line-height:1;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background .15s,color .15s;
+}
+.aura-close:hover{
+  background:rgba(128,128,128,0.22);
+  color:var(--fg);
+}
+
+.auth-gate h1,
+.auth-gate h2,
+.auth-gate h3{
+  margin:8px 0 6px!important;
+  text-align:center!important;
+  font-size:23px!important;
+  font-weight:700!important;
+  letter-spacing:-0.03em!important;
+  color:var(--fg)!important;
+}
+.auth-gate p{
+  margin:0 0 18px!important;
+  text-align:center!important;
+  font-size:13.5px!important;
+  line-height:1.45!important;
+  color:var(--mut)!important;
+}
+
+.auth-gate > div > div:has(> button:nth-child(2)){
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:4px!important;
+  padding:4px!important;
+  margin:0 0 18px!important;
+  border-radius:12px!important;
+  background:rgba(128,128,128,0.10)!important;
+}
+.auth-gate > div > div:has(> button:nth-child(2)) > button{
+  height:36px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:var(--mut)!important;
+  font-size:13.5px!important;
+  font-weight:600!important;
+  cursor:pointer!important;
+  transition:background .18s,color .18s,box-shadow .18s!important;
+}
+.auth-gate > div > div:has(> button:nth-child(2)) > button.active,
+.auth-gate > div > div:has(> button:nth-child(2)) > button[aria-selected="true"]{
+  background:var(--surface)!important;
+  color:var(--fg)!important;
+  box-shadow:0 2px 6px rgba(0,0,0,0.08)!important;
+}
+
+.aura-social{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin:0 0 14px;
+}
+.aura-gbtn{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  border:1px solid var(--bd-strong);
+  background:var(--surface);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.aura-gbtn:hover{
+  transform:translateY(-1px);
+  border-color:var(--acc);
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+.aura-or{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 14px;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0.06em;
+  color:var(--mut-2);
+}
+.aura-or::before,
+.aura-or::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--bd);
+}
+
+.auth-gate label{
+  display:block!important;
+  margin:12px 0 5px!important;
+  font-size:12.5px!important;
+  font-weight:600!important;
+  color:var(--fg)!important;
+}
+.auth-gate input[type="email"],
+.auth-gate input[type="text"],
+.auth-gate input[type="password"]{
+  width:100%!important;
+  height:42px!important;
+  padding:0 14px!important;
+  border-radius:11px!important;
+  border:1px solid var(--bd-strong)!important;
+  background:var(--surface)!important;
+  color:var(--fg)!important;
+  font-size:14px!important;
+  outline:none!important;
+  transition:border-color .15s,box-shadow .15s!important;
+}
+.auth-gate input:focus{
+  border-color:var(--acc)!important;
+  box-shadow:0 0 0 3px var(--acc-soft)!important;
+}
+
+.auth-gate button[type="submit"],
+.auth-gate form > button:last-of-type,
+.auth-gate > div > button:last-of-type:not(.aura-close){
+  width:100%!important;
+  height:44px!important;
+  margin-top:20px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:linear-gradient(180deg,#2C2C2E 0%,#141416 100%)!important;
+  color:#FFFFFF!important;
+  font-size:14.5px!important;
+  font-weight:600!important;
+  cursor:pointer!important;
+  box-shadow:0 8px 18px rgba(0,0,0,0.18),inset 0 1px 0 rgba(255,255,255,0.14)!important;
+  transition:transform .12s,filter .15s!important;
+}
+html[data-theme="dark"] .auth-gate button[type="submit"],
+html[data-theme="dark"] .auth-gate form > button:last-of-type,
+html[data-theme="dark"] .auth-gate > div > button:last-of-type:not(.aura-close){
+  background:linear-gradient(180deg,#2997FF 0%,#0071E3 100%)!important;
+}
+.auth-gate button[type="submit"]:hover,
+.auth-gate form > button:last-of-type:hover{
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+}
 </style>
 </head>
 <body>
@@ -614,7 +825,7 @@ button,a{font-family:inherit}
 
 <main class="hero">
   <section class="hero-left">
-    <div class="author-pill">Tác giả Mika · Open Beta 0.5</div>
+    <div class="author-pill">Tác giả Mika - Open Beta 0.5</div>
     <h1 class="hero-title" id="heroTitle">Chào bạn,<br><span class="accent">lần đầu đến đây?</span></h1>
     <p class="hero-slogan">Đồng hành cùng sinh viên DAV qua môn Phiên dịch</p>
     <p class="hero-desc">Nghe đề bằng giọng đọc AI ngay trên trình duyệt, ghi âm phản xạ, theo dõi transcript và lưu lại lịch sử luyện tập cá nhân.</p>
@@ -698,7 +909,7 @@ button,a{font-family:inherit}
   </section>
 </main>
 
-<!-- FOOTER (y hệt trong index.html) -->
+<!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-top">
     <span>Luyện Phiên dịch (Beta) - Open Beta 0.5 - © 2026 Bùi Minh Khánh</span>
@@ -731,7 +942,7 @@ button,a{font-family:inherit}
 <script type="module">
 const $ = id => document.getElementById(id);
 
-/* Theme sync với index.html */
+/* Theme sync với app.html */
 const savedTheme = localStorage.getItem('interp_theme') || 'light';
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
@@ -779,16 +990,61 @@ function renderAuthState(profile) {
   }
 }
 
+/* Nâng cấp popup .auth-gate theo kiểu Aura */
+function decorateAuthModal() {
+  const gate = document.querySelector('.auth-gate');
+  if (!gate || gate.dataset.auraReady) return;
+  const card = gate.firstElementChild;
+  if (!card) return;
+  gate.dataset.auraReady = '1';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'aura-close';
+  closeBtn.innerHTML = '&times;';
+  closeBtn.setAttribute('aria-label', 'Đóng');
+  closeBtn.onclick = () => { gate.style.display = 'none'; };
+  card.appendChild(closeBtn);
+
+  gate.addEventListener('click', (e) => {
+    if (e.target === gate) gate.style.display = 'none';
+  });
+
+  const social = document.createElement('div');
+  social.className = 'aura-social';
+  social.innerHTML = `
+    <button type="button" class="aura-gbtn" title="Tiếp tục với Google" aria-label="Tiếp tục với Google">
+      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+        <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+        <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+        <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+      </svg>
+    </button>
+  `;
+  social.querySelector('button').onclick = () => $('googleBtn')?.click();
+
+  const orDiv = document.createElement('div');
+  orDiv.className = 'aura-or';
+  orDiv.textContent = 'HOẶC';
+
+  const anchor = card.querySelector('form') || card.querySelector('label');
+  if (anchor) {
+    anchor.parentNode.insertBefore(social, anchor);
+    anchor.parentNode.insertBefore(orDiv, anchor);
+  }
+}
+
 /* Kết nối auth với dashboard.js / Supabase */
 function openAuthModal(tab) {
+  decorateAuthModal();
   const gate = document.querySelector('.auth-gate');
   if (gate) {
     gate.style.display = 'flex';
     gate.classList.remove('closing');
-    if (tab === 'signup') {
-      const btn = [...gate.querySelectorAll('button')].find(b => /đăng ký|sign up/i.test(b.textContent));
-      if (btn) btn.click();
-    }
+    const targetRe = tab === 'signup' ? /đăng ký|sign up/i : /đăng nhập|sign in/i;
+    const btn = [...gate.querySelectorAll('button')].find(b => !b.classList.contains('aura-close') && !b.classList.contains('aura-gbtn') && targetRe.test(b.textContent));
+    if (btn) btn.click();
     return;
   }
   window.location.href = `./app.html?openAuth=1&mode=${tab}`;
@@ -835,7 +1091,9 @@ document.head.appendChild(styleHideGate);
 (async () => {
   renderAuthState(null);
   try {
-    if (window.AppAccount?.ready) await window.AppAccount.ready;
+    if (typeof window.AppAccount?.ready === 'function') await window.AppAccount.ready();
+    else if (window.AppAccount?.ready) await window.AppAccount.ready;
+    decorateAuthModal();
     const profile = window.AppAccount?.getProfile?.() || window.AppAccount?.getUser?.() || null;
     renderAuthState(profile);
   } catch (_) {}
