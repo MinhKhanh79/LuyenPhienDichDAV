@@ -165,6 +165,8 @@ button,input,select,textarea{font-family:inherit;color:inherit}
   transition:background .15s,border-color .15s;
 }
 .btn-theme:hover{background:var(--seg-bg)}
+.btn-icon{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:0.5px solid var(--bd-strong);background:var(--surface);color:var(--fg);cursor:pointer;transition:background .15s}
+.btn-icon:hover{background:var(--seg-bg)}
 
 /* Buttons */
 .btn-primary{
@@ -366,7 +368,7 @@ input[type="range"].apple-slider::-moz-range-thumb{
 
 .setup-grid{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 336px;
+  grid-template-columns:minmax(0,1fr);
   gap:20px;
   align-items:start;
 }
@@ -639,6 +641,13 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
   color:var(--mut);
   min-height:18px;
 }
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:0.5px solid var(--bd)}
+.action-bar .setup-st-wrap{flex:1;min-width:200px;align-items:flex-start}
+.action-bar .setup-st-row{justify-content:flex-start}
+.action-bar .setup-st{text-align:left}
+.action-bar .btn-gen{padding:12px 20px}
+.action-bar .start-btn-row .btn-primary{flex:none;min-width:150px;padding:12px 28px;font-size:15px;font-weight:600}
+@media(max-width:560px){.action-bar .start-btn-row{width:100%}.action-bar .start-btn-row .btn-primary{flex:1}}
 .inline-prog{
   width:100%;
   height:4px;
@@ -1093,7 +1102,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
     <div class="hd-right">
       <span class="status-pill"><span class="dot" id="ttsDot"></span><span id="ttsChipTxt">TTS đang tải</span></span>
       <span class="status-pill"><span class="dot" id="whDot"></span><span id="whChipTxt">STT Online</span></span>
-      <button class="btn-theme" id="settingsBtn" type="button">Cài đặt</button>
+      <button class="btn-icon" id="settingsBtn" type="button" aria-label="Cài đặt" title="Cài đặt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
 </header>
@@ -1134,21 +1143,7 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
           <div class="empty-hint">Chưa có nội dung đề.</div>
         </div>
       </div>
-    </div>
-
-    <div class="settings-col">
-      <div class="group-card">
-        <button class="group-row sum-row" id="openSettings" type="button">
-          <span class="group-lbl">Cài đặt luyện tập</span>
-          <span class="sum-val" id="setSummary"></span>
-        </button>
-      </div>
-
-      <div class="start-area">
-        <div class="start-btn-row">
-          <button class="btn-gen" id="genAudioBtn" type="button" disabled>Tạo audio</button>
-          <button class="btn-primary" id="go" type="button" disabled>Bắt đầu</button>
-        </div>
+      <div class="action-bar">
         <div class="setup-st-wrap">
           <div class="setup-st-row">
             <span class="spin" id="stSpin" hidden></span>
@@ -1157,6 +1152,10 @@ details.sys-disclose[open] summary::after{transform:rotate(90deg)}
           <div class="inline-prog" id="bgProgWrap" hidden>
             <div class="inline-prog-fill" id="bgProgBar"></div>
           </div>
+        </div>
+        <div class="start-btn-row">
+          <button class="btn-gen" id="genAudioBtn" type="button" disabled>Tạo audio</button>
+          <button class="btn-primary" id="go" type="button" disabled>Bắt đầu</button>
         </div>
       </div>
     </div>
@@ -1447,7 +1446,7 @@ $('themeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>applyTheme(b.d
 /* Settings */
 const MODE_LBL={exam:'Thi thật',chunk:'Chunk',full:'Full',simul:'Simul'};
 function updateSummary(){
-  $('setSummary').textContent=`${MODE_LBL[$('mode').value]||''} - ${$('n').value} câu/chunk - ${(+$('spd').value).toFixed(2)}x`;
+  $('settingsBtn').title=`Cài đặt (${MODE_LBL[$('mode').value]||''} - ${$('n').value} câu/chunk - ${(+$('spd').value).toFixed(2)}x)`;
 }
 ['n','spd','mode','enModel','viSource'].forEach(id=>$(id).addEventListener('input',updateSummary));
 $('modeSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',updateSummary));
@@ -1494,6 +1493,7 @@ function saveOnlineSttConfig(){
 
 $('saveViUrl').onclick=()=>{
   saveOnlineSttConfig();
+  segPromiseMap.clear();
   st('Đã lưu cấu hình online.');
   if(items.length)startBackgroundQueue(buildChunks());
 };
@@ -1759,10 +1759,12 @@ $('n').addEventListener('input',()=>{
 });
 $('enModel').addEventListener('change',()=>{
   bgGenId++;
+  segPromiseMap.clear();
   if(items.length)startBackgroundQueue(buildChunks());
 });
 $('viSource').addEventListener('change',()=>{
   bgGenId++;
+  segPromiseMap.clear();
   if(items.length)startBackgroundQueue(buildChunks());
 });
 
@@ -1896,6 +1898,8 @@ function ensureKokoroWorker(onStatus){
     console.error('[KokoroWorker] error:',err);
     for(const [,p] of workerPending)p.reject(new Error(err.message||'Worker crashed'));
     workerPending.clear();
+    try{worker&&worker.terminate();}catch(_){}
+    worker=null;kok=null;workerReadyP=null;
   };
 
   const initId=++workerReqSeq;
@@ -1910,7 +1914,10 @@ function ensureKokoroWorker(onStatus){
     return {device:kokDevice};
   }).catch(e=>{
     workerReadyP=null;
+    try{worker&&worker.terminate();}catch(_){}
+    worker=null;kok=null;
     setTtsStatus({enState:'lỗi',ready:false,device:kokDevice});
+    showBanner('TTS EN lỗi: '+((e&&e.message)||e)+' (mở qua http://localhost, kiểm tra mạng tới cdn.jsdelivr.net và huggingface.co)');
     throw e;
   });
 
@@ -1919,8 +1926,13 @@ function ensureKokoroWorker(onStatus){
 
 function synthEnInWorker(normText, voice){
   return new Promise((resolve,reject)=>{
+    if(!worker)return reject(new Error('Kokoro worker chưa sẵn sàng'));
     const id=++workerReqSeq;
-    workerPending.set(id,{resolve,reject});
+    const timer=setTimeout(()=>{workerPending.delete(id);reject(new Error('Kokoro quá thời gian (90s)'));},90000);
+    workerPending.set(id,{
+      resolve:v=>{clearTimeout(timer);resolve(v);},
+      reject:e=>{clearTimeout(timer);reject(e);}
+    });
     worker.postMessage({id,type:'synth',text:normText,voice});
   });
 }
@@ -1932,7 +1944,7 @@ function ensureVitsLoaded(){
   const t0=performance.now();
   vitsP=import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
     .then(m=>{vits=m;logTime('load vits-web module',t0);return m;})
-    .catch(()=>{vitsP=null;return null;});
+    .catch(()=>{setTimeout(()=>{vitsP=null;},30000);return null;});
   return vitsP;
 }
 
@@ -1965,14 +1977,14 @@ async function requestMicPermissionOnOpen(){
 async function autoInitTtsOnOpen(){
   checkWhisperHealth();
   st('Đang tải model TTS...', {loading:true, pct:20});
-  await requestMicPermissionOnOpen();
+  const mic=requestMicPermissionOnOpen();
   const src=$('viSource').value;
   const vi=(async()=>{
     if(!await ensureVitsLoaded())return;
     await downloadVoice(src==='piper_25h'?VI_FREE_VOICES[1]:VI_FREE_VOICES[0]);
   })().catch(()=>{});
   const en=ensureKokoroWorker().catch(()=>null);
-  await Promise.all([en,vi]);
+  await Promise.all([en,vi,mic]);
   setTtsStatus({ready:!!kok,device:kokDevice});
   st(items.length?'Sẵn sàng. Nhấn "Tạo audio" hoặc "Bắt đầu".':'Sẵn sàng.', {loading:false});
 }
@@ -2132,9 +2144,9 @@ function getSegmentPromise(c, onStatus){
       }
       return await prepareViAudio(c.t,onStatus);
     }catch(_){
-      return {mode:'text'};
+      return {mode:'text',failed:true};
     }
-  })();
+  })().then(r=>{if(r.failed&&segPromiseMap.get(key)===p)segPromiseMap.delete(key);return r;});
 
   segPromiseMap.set(key,p);
   return p;
@@ -2895,7 +2907,7 @@ function addResultItem(r){
       </div>
       <div class="rec-bar">
         <audio controls src="${audioUrl}"></audio>
-        <a class="dl-link" download="luot-${r.idx}.webm" href="${audioUrl}">Tải bản ghi</a>
+        <a class="dl-link" download="luot-${r.idx}.${(r.blob.type||'').includes('mp4')?'mp4':(r.blob.type||'').includes('ogg')?'ogg':'webm'}" href="${audioUrl}">Tải bản ghi</a>
       </div>
     </div>
   `;
@@ -2915,7 +2927,6 @@ if(warns.length)showBanner(warns.join(' '));
 const openSettings=()=>{$('settingsModal').hidden=false;$('closeSettings').focus();};
 const closeSettings=()=>{$('settingsModal').hidden=true;updateSummary();};
 $('settingsBtn').onclick=openSettings;
-$('openSettings').onclick=openSettings;
 $('closeSettings').onclick=closeSettings;
 $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings();});
 document.addEventListener('keydown',e=>{
