@@ -2856,8 +2856,9 @@ function mapPiperUrlToR2(url){
   if(!url.includes('piper-voices')&&!url.includes('vi_VN-'))return null;
   const target=r2VoiceMap.get(activeR2VoiceId)||r2Voices[0];
   if(!target)return null;
-  if(url.endsWith('.onnx.json'))return target.jsonUrl;
-  if(url.endsWith('.onnx'))return target.onnxUrl;
+  const cleanUrl=url.split('?')[0];
+  if(cleanUrl.endsWith('.onnx.json')||cleanUrl.endsWith('/undefined.json'))return target.jsonUrl;
+  if(cleanUrl.endsWith('.onnx')||cleanUrl.endsWith('/undefined'))return target.onnxUrl;
   return null;
 }
 
